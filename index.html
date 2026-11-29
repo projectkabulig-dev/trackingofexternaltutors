@@ -1106,7 +1106,7 @@ function scrLearners() {
         h('span', { class: 'av' }, initials(l.name)), h('span', { class: 'rn' }, h('strong', {}, l.name), h('small', {}, 'Grade ' + l.grade + ' · ' + (l.school || 'No school') + (l.group === 'pullout' ? ' · Pull-out' : '') + (subjOf(l) !== 'both' ? ' · ' + subjLabel(l) : ''))),
         h('span', { class: 'chips' }, hasMath(l) ? h('i', { class: 'chip' + (s.num ? ' ok' : '') }, 'Num') : null, hasRead(l) ? h('i', { class: 'chip' + (s.read ? ' ok' : '') }, 'Read') : null))); });
   };
-  box.append(seg, h('div', { class: 'sumline' }, h('strong', {}, all.length + ' learners'), h('span', {}, phaseLabel(S.phase) + ': numeracy ' + done.n + '/' + nN + ', reading ' + done.r + '/' + nR)), subjPending().length ? h('button', { class: 'btn wide', id: 'btnSubj', onclick: () => sheetSubjects() }, subjPending().length + ' learner' + (subjPending().length === 1 ? '' : 's') + ': tell us if Math only, Reading only, or both') : null,
+  box.append(seg, h('div', { class: 'sumline' }, h('strong', {}, all.length + ' learners'), h('span', {}, phaseLabel(S.phase) + ': numeracy ' + done.n + '/' + nN + ', reading ' + done.r + '/' + nR)), subjPending().length ? h('button', { class: 'btn wide', id: 'btnSubj', onclick: () => sheetSubjects() }, subjPending().length + ' learner' + (subjPending().length === 1 ? '' : 's') + ': tell us if Math only, Reading only, or both') : '',
     h('div', { class: 'tools' }, h('input', { type: 'search', placeholder: 'Search name or school', value: S.q, 'aria-label': 'Search learners', oninput: e => { S.q = e.target.value; fill(); } }), h('button', { class: 'btn primary', onclick: () => sheetBulk() }, 'Add')), list);
   fill(); return box;
 }
@@ -1846,7 +1846,7 @@ function monitorScreen() {
     const show = h('input', { type: 'checkbox', id: 'monShow', onchange: e => { pin.type = e.target.checked ? 'text' : 'password'; } });
     const go = () => { MON.pin = pin.value.trim(); MON.keep = keep.checked; if (!MON.pin) { MON.err = 'Enter the PIN.'; render(); return; } loadMonitor('monitor'); };
     pin.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    wrap.append(h('p', { class: 'sub' }, 'Only people who know the PIN can see the tutors and how they are doing.'), MON.err ? h('p', { class: 'err', id: 'monErr', role: 'alert' }, MON.err) : null, h('label', { class: 'fld' }, h('span', {}, 'PIN'), pin),
+    wrap.append(h('p', { class: 'sub' }, 'Only people who know the PIN can see the tutors and how they are doing.'), MON.err ? h('p', { class: 'err', id: 'monErr', role: 'alert' }, MON.err) : '', h('label', { class: 'fld' }, h('span', {}, 'PIN'), pin),
       h('label', { class: 'chk' }, show, h('span', {}, 'Show PIN')), h('label', { class: 'chk' }, keep, h('span', {}, 'Remember the PIN on this phone')), h('button', { class: 'btn primary wide', id: 'monGo', onclick: go }, 'See the results'));
     return wrap;
   }
@@ -1870,7 +1870,7 @@ function monitorScreen() {
   const search = h('input', { id: 'monQ', type: 'search', placeholder: 'Search tutor code or school', value: MON.q, oninput: e => { MON.q = e.target.value; drawList(); } });
   const ssel = h('select', { id: 'monSort', 'aria-label': 'Sort', onchange: e => { MON.sort = e.target.value; drawList(); } }, h('option', { value: 'attention', selected: MON.sort === 'attention' }, 'Needs attention first'), h('option', { value: 'code', selected: MON.sort === 'code' }, 'Tutor code'));
   drawChips(); drawList();
-  wrap.append(h('p', { class: 'sub', id: 'monUpdated' }, d0.updated || ''), chipBox, hasBelow ? h('p', { class: 'hint', id: 'monBelow' }, 'Tested below their grade level: ' + belowLearners + ' learner' + (belowLearners === 1 ? '' : 's') + (belowTutors ? ' (' + belowTutors + ' tutor' + (belowTutors === 1 ? '' : 's') + ')' : '') + '. The test level is meant to be the learner\u2019s grade, so anything above zero is worth checking.') : null, h('div', { class: 'monfilters' }, dsel, search, ssel), listBox,
+  wrap.append(h('p', { class: 'sub', id: 'monUpdated' }, d0.updated || ''), chipBox, hasBelow ? h('p', { class: 'hint', id: 'monBelow' }, 'Tested below their grade level: ' + belowLearners + ' learner' + (belowLearners === 1 ? '' : 's') + (belowTutors ? ' (' + belowTutors + ' tutor' + (belowTutors === 1 ? '' : 's') + ')' : '') + '. The test level is meant to be the learner\u2019s grade, so anything above zero is worth checking.') : '', h('div', { class: 'monfilters' }, dsel, search, ssel), listBox,
     h('p', { class: 'hint' }, 'Quiet can also mean the tutor had no signal: phones send their work when there is signal. The list refreshes every hour.'),
     h('div', { class: 'two' }, h('button', { class: 'btn', id: 'monReload', onclick: () => loadMonitor('monitor') }, 'Reload the list'), h('button', { class: 'btn', id: 'monUpdate', onclick: () => { if (confirm('This asks the Summary sheet to read all the districts again. It takes a minute or two. Continue?')) loadMonitor('monitor_refresh'); } }, 'Update now')),
     h('button', { class: 'btn danger wide', id: 'monLock', onclick: lockMonitor }, 'Lock and forget the PIN'));
