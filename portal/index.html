@@ -157,6 +157,16 @@ tbody tr:hover{background:#f6f9ff}
 .footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px}
 @media(max-width:560px){.brand>span:last-child{display:none}.top-in{gap:8px}.kv{grid-template-columns:1fr}.user .nm{display:none}.si{flex-wrap:wrap}.si .when{margin-left:50px;text-align:left}.brand img{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.bg,.blob,.bg i,.typed:after{animation:none!important}}
+/* ---------- v0.4: self-claim / registration ---------- */
+.fs{margin-top:14px}
+.fs label{margin:0 0 5px;font-size:12px;font-weight:600;color:var(--blue)}
+.fs select{padding:11px 12px;border:1.5px solid #cdd6ea;border-radius:12px;background:#fff}
+.alt-links{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:14px;padding-top:12px;border-top:1px dashed #cdd6ea}
+.lnk{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;text-align:left;text-decoration:underline;font-size:14px}
+.lnk:hover{color:var(--navy)}
+.waitbox{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--p-soft);border-left:4px solid var(--gold);line-height:1.55}
+.match{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);font-size:13px}
+.badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--gold);color:#16213e;font-size:11px;font-weight:800;text-align:center}
 </style>
 </head>
 <body>
@@ -175,7 +185,7 @@ tbody tr:hover{background:#f6f9ff}
 
 <script>
 /* =========================================================
-   ARAL Tutor Portal v0.3 (KABULIG design; Stage 1, Firebase config na ang nakalagay: project aral-tutor-portal)
+   ARAL Tutor Portal v0.4 (KABULIG design; Stage 1; self-claim: Tutor ID + apelyido + school; Wala ako sa listahan + approval)
    Isang file. Firebase (login + profile/status). Demo mode kung walang config.
    ========================================================= */
 const FIREBASE_CONFIG = {
@@ -190,6 +200,8 @@ const LOGO_D = "data:image/webp;base64,UklGRq4RAABXRUJQVlA4WAoAAAAwAAAAVwAAVwAAS
 const DEMO = !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.indexOf("PASTE") === 0;
 
 const DISTRICTS = {ALC:'Alcantara',BAN:'Banton',CAM:'Cajidiocan-Magdiwang',CON:'Concepcion',COR:'Corcuera',LOO:'Looc',ODN:'Odiongan North',ODS:'Odiongan South',ROM:'Romblon',SSC:'San Agustin-Santa Maria-Calatrava',SAN:'San Andres',SFD:'San Fernando',SJF:'San Jose-Santa Fe'};
+/* Listahan ng school bawat district: kinopya mula sa SCHOOLS ng ARAL Gain Tracker (index.html). Kapag may nadagdag doon, idagdag din dito. */
+const SCHOOLS = {"Alcantara": ["Agbay-Ang IS", "Alcantara CES", "Alcantara NHS", "Bagsik ES", "Bonlao ES", "Calagonsao ES", "Camili ES", "Comod-Om ES", "Don Manuel L. Solidum MES", "Felipe Madali MES", "Gui-ob ES", "Melodias Imperial Sr. NHS", "San Isidro ES", "San Roque ES (Alcantara)", "Tugdan NHS"], "Banton": ["Balogo ES (Banton)", "Banice ES", "Banton CES", "Banton NHS", "Libtong ES", "Nasunogan ES", "Tan-ag ES", "Tumalum-Lagang ES", "Tungonan ES", "Tungonan NHS"], "Cajidiocan-Magdiwang": ["Agsao ES", "Agutay ES", "Agutay NHS", "Ambulong ES (Cajidiocan-Magdiwang)", "Angel Rio ES", "Cajidiocan CES", "Cajidiocan NHS", "Camanglad ES", "Cambajao ES", "Cambalo ES", "Cambalo NHS", "Cambijang ES", "Cantagda ES", "Damaso Ramilo MES", "Danao ES", "Danao NHS", "Dulangan ES", "Gutivan ES", "Haguimit Cultural Minority School", "Ipil ES", "Jao-Asan ES", "Lumbang East NHS", "Lumbang West ES", "Magdiwang ES", "Magdiwang NHS", "Marigondon ES", "Panaguintingan ES", "Silum ES", "Taguilos ES", "Tampayan ES", "Tomas & Maria T. Maglaya MS"], "Concepcion": ["Agbatang PS", "Bakhawan ES", "Bakhawan NHS", "Calabasahan ES", "Concepcion CS", "Concepcion NHS", "Dalajican ES", "Masadya PS", "Masudsud ES", "Sampong ES", "San Vicente ES (Concepcion)"], "Corcuera": ["Alegria ES", "Ambulong ES (Corcuera)", "Colong-Colong ES", "Corcuera CES", "Corcuera NHS", "Gobon ES", "Ilijan ES", "Labnig ES", "Mabini ES (Corcuera)", "Mabini NHS", "Mahaba ES", "Mangansag ES", "Mauricio F. Fabito NHS", "San Roque ES (Corcuera)", "San Vicente ES (Corcuera)", "Tacasan ES"], "Looc": ["Agojo IS", "Balatucan ES", "Buenavista ES (Looc)", "Buenavista NHS", "Crispin Grimares ES", "Gov. Gonzales ES", "Guinhaya-An IS", "Jose M. Solis ES", "Limon Norte ES", "Limon Norte NHS", "Limon Sur ES", "Looc CES", "Looc NHS", "Manhac ES", "Pili ES", "Punta ES"], "Odiongan North": ["Aurora ES", "Boliganay ES", "Budiong ES", "Canduyong ES", "Canlumay Cultural CS", "Gabawan ES", "Gabawan NHS", "Libertad ES", "Libertad NHS", "Odiongan North CS", "Palati PS", "Panique ES", "Pato-o IS", "Poctoy-Baito ES", "Tuburan ES", "Tumingad ES"], "Odiongan South": ["Agnocnoc ES", "Amatong ES", "Anahao IS", "Bagulayag ES", "Bangon ES", "Bunsoran ES", "Claro M. Recto ES", "Ferrol CES", "Ferrol NHS", "Hinag-oman ES", "Malilico ES", "Mayha ES", "Mayha NHS", "Odiongan NHS", "Odiongan South CES", "Paulino F. Fabon Sr. MS", "Progreso Este ES", "Progreso Oeste ES", "Rizal ES", "Tabobo-an ES", "Tubigon ES", "Tulay ES"], "Romblon": ["Agbaluto ES", "Agnaga ES", "Agnay ES", "Agnipa ES", "Agnipa NHS", "Agpanabat ES", "Agtongo ES", "Alad Lamao ES", "Alad NHS", "Alad Recudo ES", "Bagacay ES", "Cajimos ES", "Calabogo ES", "Cobrador ES", "Cogon ES", "Ginablan ES", "Guimpingan ES", "Ilauran ES", "Lamao ES", "Li-O ES", "Li-O NHS", "Logbon ES", "Lonos ES", "Lunas ES", "Macario Molina NHS", "Maximino Mazo Motin ES", "Palje PS", "Romblon East CS", "Romblon NHS", "Romblon West CS", "Sablayan ES", "Sablayan NHS", "San Jose ES", "Sawang ES", "Timla ES"], "San Agustin-Santa Maria-Calatrava": ["Alfredo P. Navarette MS", "Balogo ES (San Agustin-Santa Maria-Calatrava)", "Bonga ES", "Buli ES", "Cabibihan ES", "Cabolutan ES", "Cabolutan NHS", "Calatrava ES", "Calatrava NHS", "Camantaya ES", "Carmen ES", "Carmen NHS", "Cawayan ES", "Concepcion Norte ES", "Concepcion Sur ES", "Doña Juana ES", "Eduardo M. Moreno NHS", "Esteban Madrona NHS", "Esteban Minon Madrona ES", "Fetalvero-Mingoa MS", "Hinugusan ES", "Josefina Fetalino Malayo ES", "Linao ES", "Long Beach ES", "Luis M. Abello Sr. PS", "Pagsangahan ES", "Pang-Alaalang Paaralang Severina M. Solidum", "Paroyhog ES", "Pascual Catajay Linao NHS", "San Agustin CES", "San Agustin NTS", "Santa Maria NHS", "Sto. Nino NHS", "Sto. Niño ES", "Sugod ES", "Talamban ES", "Talisay IS", "Victorio Sixon Balogo NHS"], "San Andres": ["Agpudlos ES", "Ben G. Talamisan MS", "Calunacon ES", "Dona Martina F. Ganan MS", "Geminiano Galicia Sr. MS", "Linawan IS", "Marigondon Norte IS", "Marigondon Sur ES", "Matutuna ES", "Nemesio N. Ganan III MS", "San Andres CES", "San Andres Cultural HS", "San Andres NHS", "Tan-Agan ES", "Tanagan NHS", "Victoria ES"], "San Fernando": ["Agtiwa ES", "Armin Rios-Marin NHS", "Azagra ES", "Azagra NHS", "Campalingo ES", "Canjalon ES", "Don Carlos MMMNHS", "Espana NHS", "España ES", "Layag Cultural Minority School", "Mabini ES (San Fernando)", "Mabulo ES", "Otod ES", "San Fernando ES", "Taclobo ES", "Teresa Bernas MS"], "San Jose-Santa Fe": ["Agmanic ES", "Agripino Armedilla NHS", "Buenavista ES (San Jose-Santa Fe)", "Busay ES", "Canyayo ES", "Combot ES", "Danao Sur ES", "Guinbirayan ES", "Guinbirayan NHS", "Guinpoingan ES", "Guintigbasan ES", "Inihawan ES", "Lamberto Antaran MS", "Lanas ES", "Lindero IS", "Magsaysay ES", "Mat-I ES", "Pandan ES", "Pinamihagan ES", "Pinamihagan NHS", "San Jose AHS", "San Jose CS", "Santa Fe CES", "Santa Fe Senior High School", "Silvino G. Gajarion ES", "Sta. Fe NHS", "Tabugon ES", "Trangquilino Cawaling Sr. NHS", "V. A. Gutierrez Montiel MES"]};
 const STATUS_ITEMS = [
   {key:'contract', label:'Contract submitted', icon:'📄', help:'Naipasa na ang pirmadong kontrata.'},
   {key:'notarized', label:'Notarized (SDS acknowledgment)', icon:'🖋️', help:'Na-notarize na ang kontrata.'},
@@ -210,6 +222,21 @@ const normCode = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const normId = c => String(c||'').trim().toUpperCase().replace(/\s+/g,'');
 const showCode = c => c ? c.slice(0,4)+'-'+c.slice(4) : '';
 const genCode = () => { const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=new Uint32Array(8); crypto.getRandomValues(r); return Array.from(r,v=>A[v%A.length]).join(''); };
+
+/* ---------- normalization: para magtugma ang iba't ibang sulat ng pangalan at school ---------- */
+const nrm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const SCHOOL_STOP = new Set(['elementary','elem','school','sch','es','is','nhs','ces','cs','mes','ps','ms','hs','shs','ahs','nts','mmmnhs','integrated','national','high','senior','central','primary','cultural','minority','sr','jr','and']);
+const schoolKey = s => nrm(s).replace(/\([^)]*\)/g,' ').replace(/&/g,' and ').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean).map(x=>x==='sta'?'santa':x==='sto'?'santo':x).filter(x=>!SCHOOL_STOP.has(x)).join('');
+const NAME_STOP = new Set(['jr','sr','ii','iii','iv','the','and']);
+const nameTokens = name => { const w=nrm(name).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(x=>x.length>=2&&!NAME_STOP.has(x)); const set=new Set(w.filter(x=>x.length>=3)); for(let i=0;i<w.length-1;i++){ const j=w[i]+w[i+1]; if(j.length>=3) set.add(j); } return Array.from(set); };
+const surnameKey = s => nrm(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(x=>x&&!NAME_STOP.has(x)).join('');
+const withKeys = t => Object.assign({},t,{nameTokens:nameTokens(t.name),schoolKey:schoolKey(t.school)});
+const hasKeys = t => Array.isArray(t.nameTokens)&&t.nameTokens.length>0&&!!t.schoolKey;
+const schoolsOf = code => (code && SCHOOLS[DISTRICTS[code]]) || [];
+function schoolOpts(code, sel){
+  if(!code) return '<option value="">Piliin muna ang district</option>';
+  return '<option value="">Piliin ang school</option>'+schoolsOf(code).map(x=>'<option value="'+esc(x)+'"'+(x===sel?' selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__other__"'+(sel==='__other__'?' selected':'')+'>Iba pa (i-type ko)</option>';
+}
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display='none',3200); }
 function openModal(html){ const m=$('#modal'); m.innerHTML='<div class="sheet">'+html+'</div>'; m.classList.add('open'); const f=m.querySelector('input,select,textarea,button'); if(f) setTimeout(()=>f.focus(),30); }
 function closeModal(){ const m=$('#modal'); m.classList.remove('open'); m.innerHTML=''; }
@@ -222,15 +249,18 @@ function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createE
 function demoApi(){
   const db = {
     tutors:{
-      'ALC-001':{id:'ALC-001',name:'Demo Tutor Isa',school:'Sample Elementary School',contact:'09XX XXX 0001',claimedBy:null,status:{contract:{done:true,date:'2026-11-20'},notarized:{done:true,date:'2026-12-01'},atm:{done:false},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
-      'ROM-002':{id:'ROM-002',name:'Demo Tutor Dalawa',school:'Sample Integrated School',contact:'09XX XXX 0002',claimedBy:null,status:{contract:{done:true,date:'2026-11-22'},notarized:{done:false},atm:{done:true,date:'2026-11-23'},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
-      'SJF-003':{id:'SJF-003',name:'Demo Tutor Tatlo',school:'Sample National High School',contact:'',claimedBy:null,status:{}}
+      'ALC-001':{id:'ALC-001',name:'Juan Dela Cruz',school:'Calagonsao ES',contact:'09XX XXX 0001',claimedBy:null,status:{contract:{done:true,date:'2026-11-20'},notarized:{done:true,date:'2026-12-01'},atm:{done:false},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
+      'ROM-002':{id:'ROM-002',name:'Maria Santos',school:'Romblon Elementary School',contact:'09XX XXX 0002',claimedBy:null,status:{contract:{done:true,date:'2026-11-22'},notarized:{done:false},atm:{done:true,date:'2026-11-23'},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
+      'SJF-003':{id:'SJF-003',name:'Pedro Reyes',school:'Sta. Fe NHS',contact:'',claimedBy:null,status:{}},
+      'ALC-004':{id:'ALC-004',name:'Ana Marie Gonzales',school:'Bagsik ES',contact:'',claimedBy:null,status:{}}
     },
     claims:{'ALC-001':'K7M29QXD','ROM-002':'P4TNW8ZA','SJF-003':'H3C6RBVE'},
-    users:{}, corrections:[], admins:['demo.admin@example.com']
+    users:{}, corrections:[], regs:{}, admins:['demo.admin@example.com']
   };
+  Object.keys(db.tutors).forEach(k=>{ db.tutors[k]=withKeys(db.tutors[k]); });
   let user=null, cb=null, seq=1;
   const clone = o => JSON.parse(JSON.stringify(o));
+  const deny = () => { throw Object.assign(new Error('x'),{code:'permission-denied'}); };
   return {
     name:'demo',
     async init(){},
@@ -238,28 +268,43 @@ function demoApi(){
     async signIn(kind){ user = kind==='admin' ? {uid:'demo-admin',email:'demo.admin@example.com',displayName:'Demo Admin'} : {uid:'demo-tutor',email:'demo.tutor@example.com',displayName:'Demo Tutor'}; cb&&cb(user); },
     async signOut(){ user=null; cb&&cb(null); },
     async getLink(uid){ return db.users[uid] ? db.users[uid].tutorId : null; },
-    async claim(uid,email,tutorId,code){
-      const real = db.claims[tutorId];
-      if(!real || real!==code || db.tutors[tutorId].claimedBy) throw Object.assign(new Error('x'),{code:'permission-denied'});
-      db.users[uid]={tutorId,email,code}; db.tutors[tutorId].claimedBy=uid;
+    async claim(uid,email,tutorId,proof){
+      const t=db.tutors[tutorId]; if(!t||t.claimedBy) deny();
+      if(proof.code){ if(db.claims[tutorId]!==proof.code) deny(); }
+      else { if(!proof.surnameKey||proof.surnameKey.length<3||!proof.schoolKey||proof.schoolKey!==t.schoolKey||t.nameTokens.indexOf(proof.surnameKey)<0) deny(); }
+      db.users[uid]={tutorId,email,via:proof.code?'code':'keys'}; t.claimedBy=uid; t.claimedEmail=email;
     },
     async getTutor(id){ return db.tutors[id] ? clone(db.tutors[id]) : null; },
     async isAdmin(email){ return db.admins.includes(email); },
     async submitCorrection(tutorId,email,field,newValue,note){ db.corrections.push({id:'c'+(seq++),tutorId,email,field,newValue,note,status:'pending',createdAt:today()}); },
     async myCorrections(tutorId){ return clone(db.corrections.filter(c=>c.tutorId===tutorId)); },
     async listTutors(){ return clone(Object.values(db.tutors)); },
-    async saveTutor(t,isNew){ const cur=db.tutors[t.id]; if(isNew && cur) throw new Error('Nakalista na ang Tutor ID na ito.'); db.tutors[t.id]=Object.assign(cur||{claimedBy:null},clone(t)); },
-    async importTutors(rows){ let n=0; rows.forEach(r=>{ const cur=db.tutors[r.id]; db.tutors[r.id]=Object.assign(cur||{claimedBy:null,status:{}},r); n++; }); return n; },
+    async saveTutor(t,isNew){ const cur=db.tutors[t.id]; if(isNew && cur) throw new Error('Nakalista na ang Tutor ID na ito.'); db.tutors[t.id]=withKeys(Object.assign(cur||{claimedBy:null},clone(t))); },
+    async importTutors(rows){ let n=0; rows.forEach(r=>{ const cur=db.tutors[r.id]; db.tutors[r.id]=withKeys(Object.assign(cur||{claimedBy:null,status:{}},r)); n++; }); return n; },
     async getCode(id){ return db.claims[id]||null; },
     async setCode(id,code){ db.claims[id]=code; },
-    async unlink(t){ if(t.claimedBy){ delete db.users[t.claimedBy]; } db.tutors[t.id].claimedBy=null; },
+    async unlink(t){ if(t.claimedBy){ delete db.users[t.claimedBy]; } db.tutors[t.id].claimedBy=null; db.tutors[t.id].claimedEmail=null; },
     async listCorrections(){ return clone(db.corrections); },
-    async resolveCorrection(id,status){ const c=db.corrections.find(x=>x.id===id); if(c) c.status=status; }
+    async resolveCorrection(id,status){ const c=db.corrections.find(x=>x.id===id); if(c) c.status=status; },
+    /* --- registration ("Wala ako sa listahan") --- */
+    async getMyRegistration(uid){ return db.regs[uid] ? Object.assign({uid},clone(db.regs[uid])) : null; },
+    async submitRegistration(uid,email,r){ if(db.regs[uid]) deny(); db.regs[uid]={name:r.name,district:r.district,school:r.school,contact:r.contact||'',email,status:'pending',createdAt:today()}; },
+    async listRegistrations(){ return Object.keys(db.regs).map(uid=>Object.assign({uid},clone(db.regs[uid]))); },
+    async approveRegistration(reg,newId){ if(db.tutors[newId]) throw new Error('Nakalista na ang '+newId+'. I-refresh at subukan ulit.');
+      db.tutors[newId]=withKeys({id:newId,name:reg.name,school:reg.school,contact:reg.contact||'',status:{},claimedBy:reg.uid,claimedEmail:reg.email});
+      db.users[reg.uid]={tutorId:newId,email:reg.email,via:'approved'}; db.regs[reg.uid].status='approved'; db.regs[reg.uid].tutorId=newId; },
+    async mergeRegistration(reg,tid){ const t=db.tutors[tid]; if(!t) throw new Error('Walang tutor na '+tid); if(t.claimedBy) throw new Error('Naka-link na ang '+tid+' sa ibang account.');
+      t.claimedBy=reg.uid; t.claimedEmail=reg.email; db.users[reg.uid]={tutorId:tid,email:reg.email,via:'merged'}; db.regs[reg.uid].status='merged'; db.regs[reg.uid].tutorId=tid; },
+    async rejectRegistration(uid){ db.regs[uid].status='rejected'; },
+    async deleteRegistration(uid){ delete db.regs[uid]; },
+    async backfillKeys(list){ let n=0; list.forEach(t=>{ if(db.tutors[t.id]){ db.tutors[t.id]=withKeys(db.tutors[t.id]); n++; } }); return n; }
   };
 }
 
 function firebaseApi(){
   let auth, store, F;
+  const ts = () => F.firestore.FieldValue.serverTimestamp();
+  const day = x => (x&&x.toDate ? x.toDate().toISOString().slice(0,10) : '');
   return {
     name:'firebase',
     async init(){
@@ -277,33 +322,35 @@ function firebaseApi(){
     },
     async signOut(){ await auth.signOut(); },
     async getLink(uid){ const d=await store.doc('users/'+uid).get(); return d.exists ? d.data().tutorId : null; },
-    async claim(uid,email,tutorId,code){
-      const b=store.batch(), ts=F.firestore.FieldValue.serverTimestamp();
-      b.set(store.doc('users/'+uid),{tutorId,code,email,claimedAt:ts});
-      b.update(store.doc('tutors/'+tutorId),{claimedBy:uid,claimedAt:ts});
+    /* proof = {code} (lumang paraan, admin fallback) o {surnameKey, schoolKey} (self-claim) */
+    async claim(uid,email,tutorId,proof){
+      const b=store.batch(), t=ts();
+      const u=Object.assign({tutorId,email,claimedAt:t}, proof.code ? {code:proof.code} : {surnameKey:proof.surnameKey,schoolKey:proof.schoolKey});
+      b.set(store.doc('users/'+uid),u);
+      b.update(store.doc('tutors/'+tutorId),{claimedBy:uid,claimedEmail:email,claimedAt:t});
       await b.commit();
     },
     async getTutor(id){ const d=await store.doc('tutors/'+id).get(); return d.exists ? Object.assign({id:d.id},d.data()) : null; },
     async isAdmin(email){ try{ const d=await store.doc('admins/'+email).get(); return d.exists; }catch(e){ return false; } },
     async submitCorrection(tutorId,email,field,newValue,note){
-      await store.collection('corrections').add({tutorId,email,field,newValue,note,status:'pending',createdAt:F.firestore.FieldValue.serverTimestamp()});
+      await store.collection('corrections').add({tutorId,email,field,newValue,note,status:'pending',createdAt:ts()});
     },
     async myCorrections(tutorId){
       const s=await store.collection('corrections').where('tutorId','==',tutorId).get();
-      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toISOString().slice(0,10):''}); });
+      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:day(x.createdAt)}); });
     },
     async listTutors(){ const s=await store.collection('tutors').get(); return s.docs.map(d=>Object.assign({id:d.id},d.data())); },
     async saveTutor(t,isNew){
-      const ref=store.doc('tutors/'+t.id), ts=F.firestore.FieldValue.serverTimestamp();
-      const data={name:t.name,school:t.school,contact:t.contact||'',status:t.status||{},updatedAt:ts};
-      if(isNew){ const ex=await ref.get(); if(ex.exists) throw new Error('Nakalista na ang Tutor ID na ito.'); await ref.set(Object.assign({claimedBy:null,createdAt:ts},data)); }
+      const ref=store.doc('tutors/'+t.id), tm=ts();
+      const data={name:t.name,school:t.school,contact:t.contact||'',status:t.status||{},nameTokens:nameTokens(t.name),schoolKey:schoolKey(t.school),updatedAt:tm};
+      if(isNew){ const ex=await ref.get(); if(ex.exists) throw new Error('Nakalista na ang Tutor ID na ito.'); await ref.set(Object.assign({claimedBy:null,createdAt:tm},data)); }
       else await ref.set(data,{merge:true});
     },
     async importTutors(rows){
-      const ts=F.firestore.FieldValue.serverTimestamp(); let n=0;
+      const tm=ts(); let n=0;
       for(let i=0;i<rows.length;i+=400){
         const b=store.batch();
-        rows.slice(i,i+400).forEach(r=>{ b.set(store.doc('tutors/'+r.id),{name:r.name,school:r.school,contact:r.contact||'',updatedAt:ts},{merge:true}); n++; });
+        rows.slice(i,i+400).forEach(r=>{ b.set(store.doc('tutors/'+r.id),{name:r.name,school:r.school,contact:r.contact||'',nameTokens:nameTokens(r.name),schoolKey:schoolKey(r.school),updatedAt:tm},{merge:true}); n++; });
         await b.commit();
       }
       return n;
@@ -313,14 +360,46 @@ function firebaseApi(){
     async unlink(t){
       const b=store.batch();
       if(t.claimedBy) b.delete(store.doc('users/'+t.claimedBy));
-      b.update(store.doc('tutors/'+t.id),{claimedBy:null});
+      b.update(store.doc('tutors/'+t.id),{claimedBy:null,claimedEmail:null});
       await b.commit();
     },
     async listCorrections(){
       const s=await store.collection('corrections').get();
-      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toISOString().slice(0,10):''}); });
+      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:day(x.createdAt)}); });
     },
-    async resolveCorrection(id,status){ await store.doc('corrections/'+id).update({status}); }
+    async resolveCorrection(id,status){ await store.doc('corrections/'+id).update({status}); },
+    /* --- registration ("Wala ako sa listahan") --- */
+    async getMyRegistration(uid){ const d=await store.doc('registrations/'+uid).get(); if(!d.exists) return null; const x=d.data(); return Object.assign({uid},x,{createdAt:day(x.createdAt)}); },
+    async submitRegistration(uid,email,r){ await store.doc('registrations/'+uid).set({name:r.name,district:r.district,school:r.school,contact:r.contact||'',email,status:'pending',createdAt:ts()}); },
+    async listRegistrations(){ const s=await store.collection('registrations').get(); return s.docs.map(d=>{ const x=d.data(); return Object.assign({uid:d.id},x,{createdAt:day(x.createdAt)}); }); },
+    async approveRegistration(reg,newId){
+      const tref=store.doc('tutors/'+newId); if((await tref.get()).exists) throw new Error('Nakalista na ang '+newId+'. I-refresh at subukan ulit.');
+      const t=ts(), b=store.batch();
+      b.set(tref,{name:reg.name,school:reg.school,contact:reg.contact||'',status:{},claimedBy:reg.uid,claimedEmail:reg.email,claimedAt:t,createdAt:t,updatedAt:t,nameTokens:nameTokens(reg.name),schoolKey:schoolKey(reg.school)});
+      b.set(store.doc('users/'+reg.uid),{tutorId:newId,email:reg.email,claimedAt:t,via:'approved'});
+      b.update(store.doc('registrations/'+reg.uid),{status:'approved',tutorId:newId});
+      await b.commit();
+    },
+    async mergeRegistration(reg,tid){
+      const tref=store.doc('tutors/'+tid), d=await tref.get();
+      if(!d.exists) throw new Error('Walang tutor na '+tid); if(d.data().claimedBy) throw new Error('Naka-link na ang '+tid+' sa ibang account.');
+      const t=ts(), b=store.batch();
+      b.set(store.doc('users/'+reg.uid),{tutorId:tid,email:reg.email,claimedAt:t,via:'merged'});
+      b.update(tref,{claimedBy:reg.uid,claimedEmail:reg.email,claimedAt:t});
+      b.update(store.doc('registrations/'+reg.uid),{status:'merged',tutorId:tid});
+      await b.commit();
+    },
+    async rejectRegistration(uid){ await store.doc('registrations/'+uid).update({status:'rejected'}); },
+    async deleteRegistration(uid){ await store.doc('registrations/'+uid).delete(); },
+    async backfillKeys(list){
+      let n=0;
+      for(let i=0;i<list.length;i+=400){
+        const b=store.batch();
+        list.slice(i,i+400).forEach(t=>{ b.update(store.doc('tutors/'+t.id),{nameTokens:nameTokens(t.name),schoolKey:schoolKey(t.school)}); n++; });
+        await b.commit();
+      }
+      return n;
+    }
   };
 }
 const api = DEMO ? demoApi() : firebaseApi();
@@ -328,22 +407,30 @@ const api = DEMO ? demoApi() : firebaseApi();
 /* =========================================================
    STATE + ROUTER
    ========================================================= */
-const S = {ready:false, user:null, tutorId:null, tutor:null, admin:false, adminTab:'tutors', tutors:null, corrs:null, myCorrs:null, q:'', dist:'', err:'', busy:false};
+const S = {ready:false, user:null, tutorId:null, tutor:null, admin:false, adminTab:'tutors', tutors:null, corrs:null, regs:null, reg:null, myCorrs:null, q:'', dist:'', err:'', busy:false, claimMode:'keys', form:{}};
 const route = () => (location.hash.replace(/^#\/?/,'')||'home').split('?')[0];
 function go(r){ if(location.hash==='#/'+r) render(); else location.hash='#/'+r; }
 
 async function loadSession(){
-  S.tutorId=null; S.tutor=null; S.admin=false; S.myCorrs=null;
+  S.tutorId=null; S.tutor=null; S.admin=false; S.myCorrs=null; S.reg=null;
   if(!S.user) return;
   try{
     S.admin = await api.isAdmin(S.user.email);
     S.tutorId = await api.getLink(S.user.uid);
     if(S.tutorId) S.tutor = await api.getTutor(S.tutorId);
+    else if(!S.admin) S.reg = await api.getMyRegistration(S.user.uid);
   }catch(e){ console.error(e); S.err='Hindi nabasa ang iyong data: '+(e.message||e.code); }
 }
 
 /* ---------- views ---------- */
-const FEATS=[['🔐','Mag-sign in','Gamit ang iyong Google account.'],['🔗','I-link ang Tutor ID','Isang beses: Tutor ID at claim code mula sa CID.'],['✅','Tingnan ang status','Kontrata, notaryo, ATM, training at payroll.'],['✏️','Mali ang detalye?','Mag-request ng correction; susuriin ng CID.']];
+const FEATS=[['🔐','Mag-sign in','Gamit ang iyong Google account.'],['🔗','I-link ang Tutor ID','Isang beses: Tutor ID, apelyido at school. Walang code na kailangan.'],['✅','Tingnan ang status','Kontrata, notaryo, ATM, training at payroll.'],['✏️','Mali ang detalye?','Mag-request ng correction; susuriin ng CID.']];
+function schoolFields(p){
+  const d=S.form[p+'dist']||'', sc=S.form[p+'school']||'', ot=S.form[p+'other']||'';
+  return `<div class="fs"><label for="${p}dist">District</label><select id="${p}dist" name="${p}dist" data-keep="1" data-sch="${p}" required><option value="">Piliin ang district</option>${Object.entries(DISTRICTS).map(([k,v])=>`<option value="${k}" ${d===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+  <div class="fs"><label for="${p}school">School</label><select id="${p}school" name="${p}school" data-keep="1" data-oth="${p}" required>${schoolOpts(d,sc)}</select></div>
+  <div class="fl" id="${p}othwrap" ${sc==='__other__'?'':'hidden'}><input id="${p}other" name="${p}other" data-keep="1" placeholder=" " value="${esc(ot)}" autocomplete="off"><label for="${p}other">I-type ang pangalan ng school</label></div>`;
+}
+const schoolPicked = (fd,p) => (fd[p+'school']==='__other__' ? (fd[p+'other']||'').trim() : (fd[p+'school']||'').trim());
 function vAuth(){
   const demo = DEMO ? '<div class="banner"><b>DEMO MODE.</b> Sample data lang ito at walang tunay na login.</div>' : '';
   const left=`<section class="brandp">
@@ -354,6 +441,9 @@ function vAuth(){
     ${FEATS.map((f,i)=>`<div class="feat"><div class="fi">${f[0]}</div><div><b>${i+1}. ${f[1]}</b><span>${f[2]}</span></div></div>`).join('')}
     <div class="chips"><span>🔒 Sariling data lang</span><span>🛡️ RA 10173</span><span>📱 Phone-friendly</span></div>
   </section>`;
+  const err = S.err?'<div class="err">'+esc(S.err)+'</div>':'';
+  const adminLink = S.admin?'<div class="fine">🛠️ <span>Admin ka rin: <a href="#/admin">buksan ang Admin</a></span></div>':'';
+  const out = '<button class="btn ghost" type="button" data-act="signout">Mag-sign out</button>';
   let right;
   if(!S.user){
     const demoBtns = DEMO ? `<div class="note" style="margin-top:14px"><b>Demo:</b> piliin kung sino ang gagayahin.</div>
@@ -361,18 +451,48 @@ function vAuth(){
     right=`<section class="formp">${demo}<h2>Mag-sign in</h2><p class="sub">Gamitin ang Google account na gusto mong i-link sa iyong Tutor ID.</p>
       ${DEMO?'':'<button class="btn big" data-act="signin">🔐 Sign in with Google</button>'}
       ${demoBtns}
-      ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}
-      <div class="fine">ℹ️ <span>Kung ito ang unang beses mo, pagkatapos mag-sign in ay hihingin ang iyong Tutor ID at claim code.</span></div></section>`;
+      ${err}
+      <div class="fine">ℹ️ <span>Kung ito ang unang beses mo, pagkatapos mag-sign in ay hihingin ang iyong Tutor ID, apelyido at school. Hindi ka na hihingan ng code.</span></div></section>`;
+  } else if(S.reg && S.reg.status==='pending'){
+    right=`<section class="formp">${demo}<h2>Naghihintay ng approval</h2><p class="sub">Natanggap na ng CID ang iyong registration. Kapag naaprubahan, makikita mo na ang iyong profile.</p>
+      <div class="waitbox"><b>${esc(S.reg.name)}</b><br>${esc(DISTRICTS[S.reg.district]||S.reg.district)} · ${esc(S.reg.school)}<br><span class="muted">${esc(S.reg.email)}${S.reg.contact?' · '+esc(S.reg.contact):''}</span></div>
+      <div class="row"><button class="btn" data-act="reg-check">↻ I-check ulit</button>${out}</div>
+      <div class="fine">ℹ️ <span>Hindi mo kailangang mag-register ulit. Bumalik na lang dito mamaya at pindutin ang “I-check ulit.”</span></div></section>`;
+  } else if(S.reg && S.reg.status==='rejected'){
+    right=`<section class="formp">${demo}<h2>Hindi naaprubahan ang registration</h2><p class="sub">Makipag-ugnayan sa iyong district coordinator o sa CID para maayos ito.</p>
+      <div class="waitbox"><b>${esc(S.reg.name)}</b><br>${esc(DISTRICTS[S.reg.district]||S.reg.district)} · ${esc(S.reg.school)}</div>
+      <div class="row">${out}</div></section>`;
+  } else if(S.claimMode==='register'){
+    right=`<section class="formp">${demo}<h2>Wala ako sa listahan</h2><p class="sub">Para sa mga tutor na hindi pa nakalista. Susuriin ng CID ang iyong registration at bibigyan ka ng Tutor ID.</p>
+      <form data-form="register">
+        <div class="fl"><input id="rname" name="rname" data-keep="1" placeholder=" " autocomplete="off" required value="${esc(S.form.rname||'')}"><label for="rname">Buong pangalan (Pangalan at Apelyido)</label></div>
+        ${schoolFields('r')}
+        <div class="fl"><input id="rcontact" name="rcontact" data-keep="1" placeholder=" " autocomplete="off" value="${esc(S.form.rcontact||'')}"><label for="rcontact">Contact number (optional)</label></div>
+        ${err}
+        <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${S.busy?'disabled':''}>📨 Ipadala sa CID</button>${out}</div>
+      </form>
+      <div class="alt-links"><button class="lnk" data-act="mode" data-k="keys">← Nakalista ako: i-link ang Tutor ID</button></div></section>`;
+  } else if(S.claimMode==='code'){
+    right=`<section class="formp">${demo}<h2>I-link gamit ang claim code</h2><p class="sub">Naka-sign in ka bilang <b>${esc(S.user.email)}</b>. Para lang ito sa may ibinigay na claim code ng CID.</p>
+      <form data-form="claimcode">
+        <div class="fl"><input id="cid" name="cid" data-keep="1" placeholder=" " autocomplete="off" required value="${esc(S.form.cid||'')}"><label for="cid">Tutor ID (hal. ALC-001)</label></div>
+        <div class="fl"><input id="ccode" name="ccode" placeholder=" " autocomplete="off" required><label for="ccode">Claim code (XXXX-XXXX)</label></div>
+        ${err}
+        <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${S.busy?'disabled':''}>🔗 I-link</button>${out}</div>
+      </form>
+      <div class="alt-links"><button class="lnk" data-act="mode" data-k="keys">← Walang code: gamitin ang apelyido at school</button></div>${adminLink}</section>`;
   } else {
-    const hint = DEMO ? '<div class="note" style="margin-top:12px">Demo: gamitin ang <b>ALC-001</b> at code <b>K7M2-9QXD</b>.</div>' : '';
-    right=`<section class="formp">${demo}<h2>I-link ang Tutor ID</h2><p class="sub">Naka-sign in ka bilang <b>${esc(S.user.email)}</b>. Isang beses lang ito.</p>
+    const hint = DEMO ? '<div class="note" style="margin-top:12px">Demo: <b>ALC-001</b>, apelyido <b>Dela Cruz</b>, district Alcantara, school <b>Calagonsao ES</b>.</div>' : '';
+    right=`<section class="formp">${demo}<h2>I-link ang Tutor ID</h2><p class="sub">Naka-sign in ka bilang <b>${esc(S.user.email)}</b>. Isang beses lang ito. Walang claim code.</p>
       <form data-form="claim">
-        <div class="fl"><input id="cid" name="id" placeholder=" " autocomplete="off" required><label for="cid">Tutor ID (hal. ALC-001)</label></div>
-        <div class="fl"><input id="ccode" name="code" placeholder=" " autocomplete="off" required><label for="ccode">Claim code (XXXX-XXXX)</label></div>
+        <div class="fl"><input id="cid" name="cid" data-keep="1" placeholder=" " autocomplete="off" required value="${esc(S.form.cid||'')}"><label for="cid">Tutor ID (hal. ALC-001)</label></div>
+        <div class="fl"><input id="csur" name="csur" data-keep="1" placeholder=" " autocomplete="off" required value="${esc(S.form.csur||'')}"><label for="csur">Apelyido</label></div>
+        ${schoolFields('c')}
         ${hint}
-        ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}
-        <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${S.busy?'disabled':''}>🔗 I-link</button><button class="btn ghost" type="button" data-act="signout">Mag-sign out</button></div>
-      </form>${S.admin?'<div class="fine">🛠️ <span>Admin ka rin: <a href="#/admin">buksan ang Admin</a></span></div>':''}</section>`;
+        ${err}
+        <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${S.busy?'disabled':''}>🔗 I-link</button>${out}</div>
+      </form>
+      <div class="alt-links"><button class="lnk" data-act="mode" data-k="register">Wala ako sa listahan →</button><button class="lnk" data-act="mode" data-k="code">May claim code ako</button></div>${adminLink}</section>`;
   }
   return `<div class="auth">${left}${right}</div><p class="authfoot">SDO Romblon · Curriculum Implementation Division</p>`;
 }
@@ -392,16 +512,16 @@ function vHome(){
   <h2 class="sec">Paano gamitin (apat na hakbang)</h2>
   <div class="grid g4">
     <div class="card step"><div class="num">1</div><div><h3>Mag-sign in</h3><p class="muted">Pindutin ang “Sign in with Google” at piliin ang iyong Gmail o Google account.</p></div></div>
-    <div class="card step"><div class="num">2</div><div><h3>I-link ang Tutor ID</h3><p class="muted">Isang beses lang: ilagay ang iyong Tutor ID (halimbawa ALC-001) at ang claim code na ibinigay sa iyo.</p></div></div>
+    <div class="card step"><div class="num">2</div><div><h3>I-link ang Tutor ID</h3><p class="muted">Isang beses lang: ilagay ang iyong Tutor ID (halimbawa ALC-001), apelyido at school. Walang claim code. Kung wala ka sa listahan, piliin ang “Wala ako sa listahan.”</p></div></div>
     <div class="card step"><div class="num">3</div><div><h3>Tingnan ang Profile at Status</h3><p class="muted">Makikita mo ang iyong detalye at kung alin ang tapos na o kulang pa.</p></div></div>
     <div class="card step"><div class="num">4</div><div><h3>Mali ang detalye?</h3><p class="muted">Pindutin ang “Request correction.” Susuriin at ia-update ng CID.</p></div></div>
   </div>
   <h2 class="sec">Mahalagang tandaan</h2>
   <div class="grid g2">
     <div class="card"><h3>🔒 Sarili mong data lang</h3><p class="muted">Ikaw lang ang makakakita ng iyong profile at status. Hindi ipinapakita ang ATM account number.</p></div>
-    <div class="card"><h3>🔑 Claim code</h3><p class="muted">Pribado ang code. Huwag ibigay sa iba. Kung nawala o hindi gumana, makipag-ugnayan sa iyong district coordinator o sa CID.</p></div>
+    <div class="card"><h3>🔑 Walang code na kailangan</h3><p class="muted">Kapag nag-sign in ka ulit gamit ang parehong Google account, makikilala ka agad. Kung ibang Google account ang gagamitin, makipag-ugnayan sa CID para ma-unlink ang luma.</p></div>
     <div class="card"><h3>🛡️ Data privacy</h3><p class="muted">Ang impormasyong ito ay gagamitin lamang para sa pamamahala ng ARAL program ng SDO Romblon, alinsunod sa Data Privacy Act (RA 10173).</p></div>
-    <div class="card"><h3>🚧 Prototype v0.3</h3><p class="muted">Una pa lang ito. Ang “My Tutees” at dashboard ay idadagdag sa susunod na mga yugto.</p></div>
+    <div class="card"><h3>🚧 Prototype v0.4</h3><p class="muted">Una pa lang ito. Ang “My Tutees” at dashboard ay idadagdag sa susunod na mga yugto.</p></div>
   </div>
   <p class="footer">SDO Romblon · Curriculum Implementation Division</p>`;
 }
@@ -459,14 +579,35 @@ function filtered(){
   return (S.tutors||[]).filter(t=>(!S.dist||t.id.startsWith(S.dist+'-'))&&(!q||(t.id+' '+t.name+' '+(t.school||'')).toLowerCase().includes(q))).sort((a,b)=>a.id.localeCompare(b.id));
 }
 function vAdmin(){
-  const tabs=[['tutors','Tutors'],['import','Import'],['corrections','Corrections']].map(([k,l])=>`<button class="tab ${S.adminTab===k?'on':''}" data-act="atab" data-k="${k}">${l}</button>`).join('');
+  if(S.regs===null&&!S.regsLoading){ S.regsLoading=true; api.listRegistrations().then(r=>{ S.regs=r; S.regsLoading=false; render(); }).catch(()=>{ S.regs=[]; S.regsLoading=false; }); }
+  const pend=(S.regs||[]).filter(r=>r.status==='pending').length;
+  const tabs=[['tutors','Tutors'],['regs','Mga bagong tutor'],['import','Import'],['corrections','Corrections']].map(([k,l])=>`<button class="tab ${S.adminTab===k?'on':''}" data-act="atab" data-k="${k}">${l}${k==='regs'&&pend?'<span class="badge">'+pend+'</span>':''}</button>`).join('');
   let body='';
   if(S.adminTab==='tutors'){
     if(S.tutors===null){ loadTutors(); return '<div class="empty">Naglo-load…</div>'; }
-    const rows=filtered().map(t=>{ const st=t.status||{}; return `<tr><td><b>${esc(t.id)}</b></td><td>${esc(t.name)}</td><td>${esc(t.school||'')}</td><td>${t.claimedBy?'<span class="chip ok">Naka-link</span>':'<span class="chip">Wala pa</span>'}</td><td>${STATUS_ITEMS.map(i=>`<span class="dot ${st[i.key]&&st[i.key].done?'on':''}" title="${esc(i.label)}"></span>`).join('')}</td><td><button class="btn ghost sm" data-act="t-edit" data-id="${esc(t.id)}">Edit</button> <button class="btn ghost sm" data-act="t-code" data-id="${esc(t.id)}">Code</button>${t.claimedBy?` <button class="btn ghost sm" data-act="t-unlink" data-id="${esc(t.id)}">Unlink</button>`:''}</td></tr>`; }).join('');
+    const rows=filtered().map(t=>{ const st=t.status||{}; return `<tr><td><b>${esc(t.id)}</b></td><td>${esc(t.name)}</td><td>${esc(t.school||'')}</td><td>${t.claimedBy?'<span class="chip ok">Naka-link</span>'+(t.claimedEmail?'<br><small class="muted">'+esc(t.claimedEmail)+'</small>':''):'<span class="chip">Wala pa</span>'}${hasKeys(t)?'':'<br><small class="muted" title="Walang keys: hindi pa makakapag-self-claim">⚠ walang keys</small>'}</td><td>${STATUS_ITEMS.map(i=>`<span class="dot ${st[i.key]&&st[i.key].done?'on':''}" title="${esc(i.label)}"></span>`).join('')}</td><td><button class="btn ghost sm" data-act="t-edit" data-id="${esc(t.id)}">Edit</button> <button class="btn ghost sm" data-act="t-code" data-id="${esc(t.id)}">Code</button>${t.claimedBy?` <button class="btn ghost sm" data-act="t-unlink" data-id="${esc(t.id)}">Unlink</button>`:''}</td></tr>`; }).join('');
     body=`<div class="row" style="margin:14px 0"><input style="max-width:260px" placeholder="Hanapin ID, pangalan, school" value="${esc(S.q)}" data-filter="q"><select style="max-width:230px" data-filter="dist"><option value="">Lahat ng district</option>${Object.entries(DISTRICTS).map(([k,v])=>`<option value="${k}" ${S.dist===k?'selected':''}>${k} · ${esc(v)}</option>`).join('')}</select><button class="btn" data-act="t-new">+ Magdagdag</button><button class="btn ghost" data-act="t-refresh">↻ I-refresh</button></div>
+      ${(()=>{ const m=S.tutors.filter(t=>!hasKeys(t)).length; return m?`<div class="note" style="margin-bottom:12px"><b>${m} tutors</b> ang wala pang “keys” (apelyido at school na ginagamit ng self-claim). Hindi pa sila makakapag-link nang sarili. <button class="btn sm" data-act="backfill" style="margin-left:8px">🔧 Ayusin ang keys</button></div>`:''; })()}
       <p class="muted" style="margin:0 0 8px">${filtered().length} sa ${S.tutors.length} tutors. Ang bawat refresh ay bumabasa ng lahat ng tutors (binibilang sa daily read quota ng Firebase). Mga tuldok: ${STATUS_ITEMS.map(i=>esc(i.label)).join(' · ')}.</p>
       <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Pangalan</th><th>School</th><th>Google</th><th>Status</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Walang tugma.</td></tr>'}</tbody></table></div>`;
+  }
+  if(S.adminTab==='regs'){
+    if(S.regs===null||S.tutors===null){ loadRegs(); return '<div class="empty">Naglo-load…</div>'; }
+    const order={pending:0,rejected:1,approved:2,merged:2};
+    const list=S.regs.slice().sort((a,b)=>(order[a.status]??3)-(order[b.status]??3)||(b.createdAt||'').localeCompare(a.createdAt||''));
+    const chip=s=>s==='pending'?'<span class="chip warn">Naghihintay</span>':s==='approved'?'<span class="chip ok">Inaprubahan</span>':s==='merged'?'<span class="chip ok">Na-merge</span>':'<span class="chip bad">Tinanggihan</span>';
+    body=`<p class="muted" style="margin:14px 0 8px">Mga tutor na pumili ng “Wala ako sa listahan.” Bago aprubahan, tingnan kung nasa listahan na siya (baka magkaiba lang ang sulat ng pangalan): kung oo, gamitin ang <b>I-merge</b> para hindi magkaroon ng dalawang record.</p>
+    <div class="grid">${list.length?list.map(r=>{
+      const ms=r.status==='pending'?matchesFor(r):[];
+      const nid=nextTutorId(r.district);
+      return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(r.name)}</b>${chip(r.status)}</div>
+        <p style="margin:6px 0">${esc(DISTRICTS[r.district]||r.district)} · ${esc(r.school)}${r.contact?' · '+esc(r.contact):''}</p>
+        <small class="muted">${esc(r.email)} · ${esc(fmtDate(r.createdAt))}${r.tutorId?' · '+esc(r.tutorId):''}</small>
+        ${ms.length?`<div class="match">⚠️ <b>Baka siya na:</b> ${ms.map(m=>`<button class="btn ghost sm" data-act="r-merge-to" data-uid="${esc(r.uid)}" data-id="${esc(m.t.id)}">${esc(m.t.id)} · ${esc(m.t.name)} · ${esc(m.t.school||'')} (I-merge)</button>`).join('')}</div>`:''}
+        ${r.status==='pending'?`<div class="row" style="margin-top:10px"><button class="btn sm" data-act="r-approve" data-uid="${esc(r.uid)}">✅ Aprubahan bilang ${esc(nid)}</button><button class="btn ghost sm" data-act="r-merge" data-uid="${esc(r.uid)}">🔗 I-merge sa nakalista</button><button class="btn ghost sm" data-act="r-reject" data-uid="${esc(r.uid)}">Tanggihan</button></div>`:''}
+        ${r.status==='rejected'?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="r-delete" data-uid="${esc(r.uid)}">Alisin (para makapag-register ulit siya)</button></div>`:''}
+      </div>`; }).join(''):'<div class="card empty">Wala pang bagong registration.</div>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="r-refresh">↻ I-refresh</button></div>`;
   }
   if(S.adminTab==='import'){
     body=`<div class="card" style="margin-top:14px"><h3>I-paste ang listahan ng tutors</h3><p class="muted">Isang tutor kada linya: <b>Tutor ID, Pangalan, School, Contact (optional)</b>. Halimbawa: <code>ALC-035, Juan Dela Cruz, Sample ES, 09XX XXX XXXX</code>. Kung nakalista na ang ID, ia-update ang pangalan, school at contact (hindi gagalawin ang status at link).</p>
@@ -480,6 +621,13 @@ function vAdmin(){
   return `<h2 style="margin:0 0 8px">Admin</h2><nav class="tabs" style="padding:0">${tabs}</nav>${body}`;
 }
 async function loadTutors(){ try{ S.tutors=await api.listTutors(); }catch(e){ console.error(e); S.tutors=[]; toast('Hindi nabasa ang listahan: '+(e.code||e.message)); } render(); }
+async function loadRegs(){ try{ const [r,t]=await Promise.all([api.listRegistrations(), S.tutors===null?api.listTutors():Promise.resolve(S.tutors)]); S.regs=r; S.tutors=t; }catch(e){ console.error(e); S.regs=[]; if(S.tutors===null) S.tutors=[]; toast('Hindi nabasa ang mga registration: '+(e.code||e.message)); } render(); }
+function nextTutorId(code){ let m=0; (S.tutors||[]).forEach(t=>{ if(t.id.startsWith(code+'-')) m=Math.max(m,Number(t.id.slice(4))||0); }); return code+'-'+String(m+1).padStart(3,'0'); }
+function matchesFor(reg){
+  const toks=new Set(nameTokens(reg.name)), sk=schoolKey(reg.school);
+  return (S.tutors||[]).filter(t=>!t.claimedBy).map(t=>{ const tt=(t.nameTokens&&t.nameTokens.length)?t.nameTokens:nameTokens(t.name); let n=0; tt.forEach(x=>{ if(toks.has(x)) n++; }); const same=!!sk&&sk===(t.schoolKey||schoolKey(t.school)); return {t,n,same,score:n+(same?1:0)}; })
+    .filter(x=>x.n>=2||(x.n>=1&&x.same)).sort((a,b)=>b.score-a.score).slice(0,3);
+}
 async function loadCorrs(){ try{ S.corrs=await api.listCorrections(); }catch(e){ console.error(e); S.corrs=[]; toast('Hindi nabasa ang mga request.'); } render(); }
 
 /* ---------- modals ---------- */
@@ -502,6 +650,19 @@ function tutorModal(t){
   ${STATUS_ITEMS.map(i=>{ const x=st[i.key]||{}; return `<div class="row" style="margin:6px 0"><label style="margin:0;display:flex;gap:8px;align-items:center;flex:1;min-width:200px;font-weight:600"><input type="checkbox" style="width:auto" name="s_${i.key}" ${x.done?'checked':''}> ${esc(i.label)}</label><input type="date" style="width:auto" name="d_${i.key}" value="${esc(x.date||'')}"></div>`; }).join('')}
   <div class="err" id="tmerr"></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" type="button" data-act="close">Kanselahin</button><button class="btn" type="submit">I-save</button></div></form>`);
+}
+function mergeModal(reg){
+  const un=(S.tutors||[]).filter(t=>!t.claimedBy).sort((a,b)=>a.id.localeCompare(b.id));
+  const same=un.filter(t=>t.id.startsWith(reg.district+'-')), other=un.filter(t=>!t.id.startsWith(reg.district+'-'));
+  const opt=t=>`<option value="${esc(t.id)}">${esc(t.id)} · ${esc(t.name)} · ${esc(t.school||'')}</option>`;
+  openModal(`<h3>I-merge si ${esc(reg.name)}</h3><p class="muted">Piliin ang nakalistang tutor na siya talaga. Ili-link ang Google account niya (${esc(reg.email)}) sa record na iyon at hindi gagawa ng bagong Tutor ID.</p>
+  <form data-form="merge" data-uid="${esc(reg.uid)}"><label for="mtid">Nakalistang tutor (wala pang naka-link)</label>
+  <select id="mtid" name="tid" required><option value="">Piliin…</option>${same.length?'<optgroup label="'+esc(DISTRICTS[reg.district]||reg.district)+'">'+same.map(opt).join('')+'</optgroup>':''}${other.length?'<optgroup label="Ibang district">'+other.map(opt).join('')+'</optgroup>':''}</select>
+  <div class="err" id="tmerr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" type="button" data-act="close">Kanselahin</button><button class="btn" type="submit">I-merge</button></div></form>`);
+}
+async function doMerge(reg,tid){
+  await api.mergeRegistration(reg,tid); closeModal(); toast('Na-merge si '+reg.name+' sa '+tid+'.'); S.regs=null; S.tutors=null; render();
 }
 async function codeModal(id){
   let code=null; try{ code=await api.getCode(id); }catch(e){ console.error(e); }
@@ -540,15 +701,25 @@ document.addEventListener('click', async e=>{
     else if(a==='signin'){ S.err=''; await api.signIn(); }
     else if(a==='demo-tutor'){ await api.signIn('tutor'); }
     else if(a==='demo-admin'){ await api.signIn('admin'); }
-    else if(a==='signout'){ await api.signOut(); go('home'); }
+    else if(a==='signout'){ S.form={}; S.claimMode='keys'; S.regs=null; await api.signOut(); go('home'); }
     else if(a==='corr-open') corrModal();
-    else if(a==='atab'){ S.adminTab=b.dataset.k; render(); }
     else if(a==='t-new') tutorModal(null);
     else if(a==='t-edit') tutorModal(S.tutors.find(t=>t.id===id));
     else if(a==='t-code') codeModal(id);
     else if(a==='t-refresh'){ S.tutors=null; render(); }
-    else if(a==='t-unlink'){ const t=S.tutors.find(x=>x.id===id); if(await confirmModal('I-unlink si '+id+'?','Matatanggal ang link ng Google account. Kailangan niyang mag-claim ulit gamit ang code.','I-unlink')){ await api.unlink(t); toast('Na-unlink.'); S.tutors=null; render(); } }
+    else if(a==='t-unlink'){ const t=S.tutors.find(x=>x.id===id); if(await confirmModal('I-unlink si '+id+'?','Matatanggal ang link ng Google account. Puwede siyang mag-link ulit (o ibang Google account) gamit ang Tutor ID, apelyido at school.','I-unlink')){ await api.unlink(t); toast('Na-unlink.'); S.tutors=null; render(); } }
     else if(a==='code-gen'){ const c=genCode(); await api.setCode(id,c); toast('Nagawa ang bagong code.'); codeModal(id); }
+    else if(a==='mode'){ S.claimMode=b.dataset.k; S.err=''; render(); }
+    else if(a==='reg-check'){ S.err=''; await loadSession(); render(); toast('Na-check.'); }
+    else if(a==='atab'){ S.adminTab=b.dataset.k; render(); }
+    else if(a==='r-refresh'){ S.regs=null; S.tutors=null; render(); }
+    else if(a==='backfill'){ const miss=S.tutors.filter(t=>!hasKeys(t)); if(await confirmModal('Ayusin ang keys ng '+miss.length+' tutors?','Isusulat ang “keys” (hango sa pangalan at school) sa bawat tutor na wala pa. Hindi gagalawin ang pangalan, school, status o link.','Ayusin')){ const n=await api.backfillKeys(miss); toast('Naayos: '+n); S.tutors=null; render(); } }
+    else if(a==='r-approve'){ const reg=S.regs.find(r=>r.uid===b.dataset.uid); S.tutors=await api.listTutors(); const nid=nextTutorId(reg.district);
+      if(await confirmModal('Aprubahan si '+reg.name+'?','Gagawa ng bagong tutor na '+nid+' ('+(DISTRICTS[reg.district]||'')+', '+reg.school+') at ila-link ang '+reg.email+'. Kung baka nasa listahan na siya, piliin muna ang I-merge.','Aprubahan')){ await api.approveRegistration(reg,nid); toast('Naaprubahan: '+nid); S.regs=null; S.tutors=null; render(); } }
+    else if(a==='r-merge'){ const reg=S.regs.find(r=>r.uid===b.dataset.uid); S.tutors=await api.listTutors(); mergeModal(reg); }
+    else if(a==='r-merge-to'){ const reg=S.regs.find(r=>r.uid===b.dataset.uid), t=S.tutors.find(x=>x.id===id); if(await confirmModal('I-merge si '+reg.name+' kay '+t.id+'?','I-li-link ang '+reg.email+' sa '+t.id+' ('+t.name+', '+(t.school||'')+'). Walang bagong Tutor ID na gagawin.','I-merge')) await doMerge(reg,t.id); }
+    else if(a==='r-reject'){ const reg=S.regs.find(r=>r.uid===b.dataset.uid); if(await confirmModal('Tanggihan si '+reg.name+'?','Makikita niya na hindi naaprubahan ang registration at makikipag-ugnayan siya sa CID.','Tanggihan')){ await api.rejectRegistration(reg.uid); toast('Tinanggihan.'); S.regs=null; render(); } }
+    else if(a==='r-delete'){ const reg=S.regs.find(r=>r.uid===b.dataset.uid); if(await confirmModal('Alisin ang registration ni '+reg.name+'?','Mabubura ang tinanggihang registration para makapag-register ulit siya.','Alisin')){ await api.deleteRegistration(reg.uid); toast('Naalis.'); S.regs=null; render(); } }
     else if(a==='imp-run') await runImport();
     else if(a==='c-apply'||a==='c-done'||a==='c-rej') await resolveCorr(a,id);
   }catch(err){ console.error(err); toast('May error: '+(err.message||err.code)); }
@@ -558,16 +729,52 @@ document.addEventListener('change', e=>{ if(e.target.dataset&&e.target.dataset.f
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 
+/* itinatago ang laman ng form kahit mag-render ulit; district -> school; auto-district mula sa Tutor ID */
+function keepField(e){
+  const el=e.target; if(!el.dataset||!el.dataset.keep) return;
+  S.form[el.name]=el.value;
+  if(e.type==='change'&&el.dataset.sch){ const p=el.dataset.sch; S.form[p+'school']=''; const sc=$('#'+p+'school'); if(sc) sc.innerHTML=schoolOpts(el.value,''); const w=$('#'+p+'othwrap'); if(w) w.hidden=true; }
+  if(e.type==='change'&&el.dataset.oth){ const w=$('#'+el.dataset.oth+'othwrap'); if(w) w.hidden=(el.value!=='__other__'); }
+  if(el.name==='cid'&&!S.form.cdist){ const code=normId(el.value).slice(0,3); if(DISTRICTS[code]){ S.form.cdist=code; const d=$('#cdist'); if(d){ d.value=code; const sc=$('#cschool'); if(sc) sc.innerHTML=schoolOpts(code,''); } } }
+}
+document.addEventListener('input', keepField);
+document.addEventListener('change', keepField);
+
+
 document.addEventListener('submit', async e=>{
   const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault();
   const kind=f.dataset.form, fd=Object.fromEntries(new FormData(f).entries());
   try{
-    if(kind==='claim'){
-      S.err=''; S.busy=true; render();
-      const tid=normId(fd.id), code=normCode(fd.code);
-      try{ await api.claim(S.user.uid,S.user.email,tid,code); }
-      catch(err){ S.busy=false; S.err = (err.code==='permission-denied') ? 'Mali ang Tutor ID o claim code, o na-claim na ito ng ibang account. Kung sigurado kang tama, makipag-ugnayan sa CID.' : 'May error: '+(err.message||err.code); render(); return; }
-      S.busy=false; await loadSession(); toast('Na-link na! Maligayang pagdating.'); go('profile');
+    if(kind==='claim'||kind==='claimcode'){
+      S.err=''; Object.assign(S.form,fd);
+      const tid=normId(fd.cid);
+      if(!/^[A-Z]{3}-\d{3}$/.test(tid)){ S.err='Ang Tutor ID ay dapat ganito ang anyo: ALC-001'; render(); return; }
+      let proof;
+      if(kind==='claimcode'){ const code=normCode(fd.ccode); if(code.length<8){ S.err='Ang claim code ay 8 character (XXXX-XXXX).'; render(); return; } proof={code}; }
+      else {
+        const sur=surnameKey(fd.csur), sch=schoolPicked(fd,'c'), sk=schoolKey(sch);
+        if(sur.length<3){ S.err='I-type ang iyong apelyido (hindi bababa sa 3 letra).'; render(); return; }
+        if(!sch||!sk){ S.err='Piliin ang iyong district at school.'; render(); return; }
+        proof={surnameKey:sur,schoolKey:sk};
+      }
+      S.busy=true; render();
+      try{ await api.claim(S.user.uid,S.user.email,tid,proof); }
+      catch(err){ S.busy=false; S.err = (err.code==='permission-denied') ? (kind==='claimcode' ? 'Mali ang Tutor ID o claim code, o na-claim na ito ng ibang account. Makipag-ugnayan sa CID kung sigurado kang tama.' : 'Hindi tumugma ang Tutor ID, apelyido at school sa listahan, o naka-link na ang Tutor ID na ito sa ibang Google account. Suriin ang tatlo. Kung wala ka sa listahan, piliin ang “Wala ako sa listahan.” Kung naka-link na sa ibang account, makipag-ugnayan sa CID.') : 'May error: '+(err.message||err.code); render(); return; }
+      S.busy=false; S.form={}; await loadSession(); toast('Na-link na! Maligayang pagdating.'); go('profile');
+    }
+    else if(kind==='register'){
+      S.err=''; Object.assign(S.form,fd);
+      const name=(fd.rname||'').trim().replace(/\s+/g,' '), sch=schoolPicked(fd,'r');
+      if(name.split(' ').length<2){ S.err='I-type ang buong pangalan (pangalan at apelyido).'; render(); return; }
+      if(!fd.rdist||!sch){ S.err='Piliin ang district at school.'; render(); return; }
+      S.busy=true; render();
+      try{ await api.submitRegistration(S.user.uid,S.user.email,{name,district:fd.rdist,school:sch,contact:(fd.rcontact||'').trim()}); }
+      catch(err){ S.busy=false; S.err = (err.code==='permission-denied') ? 'Hindi naipadala. Baka may naipadala ka nang registration gamit ang Google account na ito. Pindutin ang “I-check ulit” o makipag-ugnayan sa CID.' : 'May error: '+(err.message||err.code); render(); return; }
+      S.busy=false; S.form={}; await loadSession(); render(); toast('Naipadala sa CID.');
+    }
+    else if(kind==='merge'){
+      const reg=S.regs.find(r=>r.uid===f.dataset.uid); if(!fd.tid){ $('#tmerr').textContent='Pumili ng tutor.'; return; }
+      await doMerge(reg,fd.tid);
     }
     else if(kind==='corr'){
       await api.submitCorrection(S.tutorId,S.user.email,fd.field,fd.newValue.trim(),(fd.note||'').trim());
