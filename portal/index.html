@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARAL Tutor Portal · SDO Romblon</title>
+<style>
+:root{
+  --ink:#16213e; --muted:#5b6478; --line:#e4e8f1; --bg:#f4f6fc; --card:#fff;
+  --p:#5b4be0; --p2:#7c3aed; --p-soft:#eeebff;
+  --ok:#0f9d6b; --ok-soft:#e3f7ef; --warn:#b7791f; --warn-soft:#fff4dc; --bad:#c53030; --bad-soft:#fde8e8;
+  --r:16px; --shadow:0 6px 24px rgba(40,50,110,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--p)}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand small{font-weight:600;color:var(--muted);display:block;font-size:12px;letter-spacing:0}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--p);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .08s,box-shadow .15s}
+.btn:hover{box-shadow:0 6px 16px rgba(91,75,224,.35)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b9b0ff;outline-offset:2px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{box-shadow:var(--shadow)}
+.btn.alt{background:var(--p2)}
+.btn.sm{padding:6px 11px;font-size:14px;border-radius:10px}
+.btn.danger{background:var(--bad)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
+.home{background:var(--p-soft);color:var(--p);border:0}
+.user{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#5b4be0);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.tabs{max-width:1080px;margin:0 auto;padding:0 12px 8px;display:flex;gap:6px;overflow-x:auto}
+.tab{white-space:nowrap;border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer}
+.tab.on{background:var(--ink);color:#fff}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+.hero{border-radius:24px;padding:34px 26px;color:#fff;background:radial-gradient(1200px 400px at 90% -20%,#a78bfa 0,transparent 60%),linear-gradient(135deg,#3b2fc9,#6d28d9);box-shadow:var(--shadow)}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);letter-spacing:-.02em;line-height:1.15}
+.hero p{margin:0 0 18px;max-width:640px;opacity:.95}
+.hero .btn{background:#fff;color:var(--p)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card h2,.card h3{margin:0 0 6px;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{width:32px;height:32px;border-radius:10px;background:var(--p-soft);color:var(--p);font-weight:800;display:grid;place-items:center;flex:none}
+h2.sec{margin:26px 0 12px;font-size:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--line);color:var(--muted)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.p{background:var(--p-soft);color:var(--p)}
+.banner{background:var(--warn-soft);border:1px solid #f1d48a;color:#6b4b0a;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.note{background:var(--p-soft);border-radius:12px;padding:10px 14px;font-size:14px;color:#3b2fc9}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfd5e6;border-radius:10px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0 0}
+.kv dt{color:var(--muted);font-weight:600} .kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.profile-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big-av{width:64px;height:64px;border-radius:20px;font-size:26px;background:linear-gradient(135deg,#a78bfa,#5b4be0);color:#fff;display:grid;place-items:center;font-weight:800}
+.status-list{display:grid;gap:10px;margin-top:6px}
+.si{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.si .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+.si.done .ic{background:var(--ok-soft);color:var(--ok)} .si.todo .ic{background:var(--warn-soft);color:var(--warn)}
+.si b{display:block} .si small{color:var(--muted)} .si>div:nth-child(2){flex:1;min-width:0}
+.si .when{margin-left:auto;text-align:right;font-size:13px;white-space:nowrap}
+.ring{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring svg{flex:none}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f8f9fe;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;background:#d9dde9}
+.dot.on{background:var(--ok)}
+#modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(18,22,50,.5);z-index:50;padding:14px}
+#modal.open{display:grid}
+.sheet{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.code{font:800 34px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:var(--p-soft);color:var(--p);padding:16px;border-radius:14px;text-align:center;margin:12px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:90vw;font-weight:600}
+.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+.footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px}
+.brand>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.brand>span:last-child{display:none}.brand{flex:1}.top-in{gap:8px}.kv{grid-template-columns:1fr}.user .nm{display:none}.si{flex-wrap:wrap}.si .when{margin-left:50px;text-align:left}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="btn home" href="#/home" id="homeBtn" aria-label="Home">🏠 Home</a>
+    <div class="brand"><span class="logo">🎓</span><span>ARAL Tutor Portal<small>SDO Romblon · External ARAL Tutors</small></span></div>
+    <div class="user" id="userBox"></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="app"><div class="empty">Naglo-load…</div></main>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   ARAL Tutor Portal v0.2 (Stage 1, Firebase config na ang nakalagay: project aral-tutor-portal)
+   Isang file. Firebase (login + profile/status). Demo mode kung walang config.
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCZzftVEJ0YP7g8gLq3Vfv9WqllGqcds6U",
+  authDomain: "aral-tutor-portal.firebaseapp.com",
+  projectId: "aral-tutor-portal",
+  appId: "1:580796082193:web:390fb908d57768ba06e9b0"
+};
+const FIREBASE_VER = "10.12.2";
+const DEMO = !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.indexOf("PASTE") === 0;
+
+const DISTRICTS = {ALC:'Alcantara',BAN:'Banton',CAM:'Cajidiocan-Magdiwang',CON:'Concepcion',COR:'Corcuera',LOO:'Looc',ODN:'Odiongan North',ODS:'Odiongan South',ROM:'Romblon',SSC:'San Agustin-Santa Maria-Calatrava',SAN:'San Andres',SFD:'San Fernando',SJF:'San Jose-Santa Fe'};
+const STATUS_ITEMS = [
+  {key:'contract', label:'Contract submitted', icon:'📄', help:'Naipasa na ang pirmadong kontrata.'},
+  {key:'notarized', label:'Notarized (SDS acknowledgment)', icon:'🖋️', help:'Na-notarize na ang kontrata.'},
+  {key:'atm', label:'ATM account submitted', icon:'💳', help:'Naipasa na ang ATM details. Hindi ipinapakita rito ang account number.'},
+  {key:'training', label:'Training attended', icon:'🧑‍🏫', help:'Dumalo sa division training.'},
+  {key:'payroll', label:'Included in payroll', icon:'🧾', help:'Kasama na sa payroll.'}
+];
+const CORR_FIELDS = {name:'Pangalan', school:'School assignment', contact:'Contact number', other:'Iba pa'};
+
+/* ---------- utils ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => s ? new Date(s+'T00:00:00').toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'}) : '';
+const initials = n => (n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const distOf = id => DISTRICTS[(id||'').split('-')[0]] || '—';
+const normCode = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const normId = c => String(c||'').trim().toUpperCase().replace(/\s+/g,'');
+const showCode = c => c ? c.slice(0,4)+'-'+c.slice(4) : '';
+const genCode = () => { const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=new Uint32Array(8); crypto.getRandomValues(r); return Array.from(r,v=>A[v%A.length]).join(''); };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display='none',3200); }
+function openModal(html){ const m=$('#modal'); m.innerHTML='<div class="sheet">'+html+'</div>'; m.classList.add('open'); const f=m.querySelector('input,select,textarea,button'); if(f) setTimeout(()=>f.focus(),30); }
+function closeModal(){ const m=$('#modal'); m.classList.remove('open'); m.innerHTML=''; }
+function confirmModal(title, body, okLabel){ return new Promise(res=>{ openModal('<h3>'+esc(title)+'</h3><p class="muted">'+esc(body)+'</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="cfm-no">Kanselahin</button><button class="btn danger" data-act="cfm-yes">'+esc(okLabel||'Oo')+'</button></div>'); confirmModal.res=res; }); }
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('Hindi ma-load: '+src)); document.head.appendChild(s); }); }
+
+/* =========================================================
+   DATA LAYER: demo at firebase, parehong API
+   ========================================================= */
+function demoApi(){
+  const db = {
+    tutors:{
+      'ALC-001':{id:'ALC-001',name:'Demo Tutor Isa',school:'Sample Elementary School',contact:'09XX XXX 0001',claimedBy:null,status:{contract:{done:true,date:'2026-11-20'},notarized:{done:true,date:'2026-12-01'},atm:{done:false},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
+      'ROM-002':{id:'ROM-002',name:'Demo Tutor Dalawa',school:'Sample Integrated School',contact:'09XX XXX 0002',claimedBy:null,status:{contract:{done:true,date:'2026-11-22'},notarized:{done:false},atm:{done:true,date:'2026-11-23'},training:{done:true,date:'2026-11-25'},payroll:{done:false}}},
+      'SJF-003':{id:'SJF-003',name:'Demo Tutor Tatlo',school:'Sample National High School',contact:'',claimedBy:null,status:{}}
+    },
+    claims:{'ALC-001':'K7M29QXD','ROM-002':'P4TNW8ZA','SJF-003':'H3C6RBVE'},
+    users:{}, corrections:[], admins:['demo.admin@example.com']
+  };
+  let user=null, cb=null, seq=1;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  return {
+    name:'demo',
+    async init(){},
+    onAuth(fn){ cb=fn; fn(user); },
+    async signIn(kind){ user = kind==='admin' ? {uid:'demo-admin',email:'demo.admin@example.com',displayName:'Demo Admin'} : {uid:'demo-tutor',email:'demo.tutor@example.com',displayName:'Demo Tutor'}; cb&&cb(user); },
+    async signOut(){ user=null; cb&&cb(null); },
+    async getLink(uid){ return db.users[uid] ? db.users[uid].tutorId : null; },
+    async claim(uid,email,tutorId,code){
+      const real = db.claims[tutorId];
+      if(!real || real!==code || db.tutors[tutorId].claimedBy) throw Object.assign(new Error('x'),{code:'permission-denied'});
+      db.users[uid]={tutorId,email,code}; db.tutors[tutorId].claimedBy=uid;
+    },
+    async getTutor(id){ return db.tutors[id] ? clone(db.tutors[id]) : null; },
+    async isAdmin(email){ return db.admins.includes(email); },
+    async submitCorrection(tutorId,email,field,newValue,note){ db.corrections.push({id:'c'+(seq++),tutorId,email,field,newValue,note,status:'pending',createdAt:today()}); },
+    async myCorrections(tutorId){ return clone(db.corrections.filter(c=>c.tutorId===tutorId)); },
+    async listTutors(){ return clone(Object.values(db.tutors)); },
+    async saveTutor(t,isNew){ const cur=db.tutors[t.id]; if(isNew && cur) throw new Error('Nakalista na ang Tutor ID na ito.'); db.tutors[t.id]=Object.assign(cur||{claimedBy:null},clone(t)); },
+    async importTutors(rows){ let n=0; rows.forEach(r=>{ const cur=db.tutors[r.id]; db.tutors[r.id]=Object.assign(cur||{claimedBy:null,status:{}},r); n++; }); return n; },
+    async getCode(id){ return db.claims[id]||null; },
+    async setCode(id,code){ db.claims[id]=code; },
+    async unlink(t){ if(t.claimedBy){ delete db.users[t.claimedBy]; } db.tutors[t.id].claimedBy=null; },
+    async listCorrections(){ return clone(db.corrections); },
+    async resolveCorrection(id,status){ const c=db.corrections.find(x=>x.id===id); if(c) c.status=status; }
+  };
+}
+
+function firebaseApi(){
+  let auth, store, F;
+  return {
+    name:'firebase',
+    async init(){
+      const base='https://www.gstatic.com/firebasejs/'+FIREBASE_VER+'/';
+      await loadScript(base+'firebase-app-compat.js');
+      await loadScript(base+'firebase-auth-compat.js');
+      await loadScript(base+'firebase-firestore-compat.js');
+      F=window.firebase; F.initializeApp(FIREBASE_CONFIG); auth=F.auth(); store=F.firestore();
+    },
+    onAuth(fn){ auth.onAuthStateChanged(u=>fn(u?{uid:u.uid,email:u.email,displayName:u.displayName}:null)); },
+    async signIn(){
+      const p=new F.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+      try{ await auth.signInWithPopup(p); }
+      catch(e){ if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){ await auth.signInWithRedirect(p); } else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){ throw e; } }
+    },
+    async signOut(){ await auth.signOut(); },
+    async getLink(uid){ const d=await store.doc('users/'+uid).get(); return d.exists ? d.data().tutorId : null; },
+    async claim(uid,email,tutorId,code){
+      const b=store.batch(), ts=F.firestore.FieldValue.serverTimestamp();
+      b.set(store.doc('users/'+uid),{tutorId,code,email,claimedAt:ts});
+      b.update(store.doc('tutors/'+tutorId),{claimedBy:uid,claimedAt:ts});
+      await b.commit();
+    },
+    async getTutor(id){ const d=await store.doc('tutors/'+id).get(); return d.exists ? Object.assign({id:d.id},d.data()) : null; },
+    async isAdmin(email){ try{ const d=await store.doc('admins/'+email).get(); return d.exists; }catch(e){ return false; } },
+    async submitCorrection(tutorId,email,field,newValue,note){
+      await store.collection('corrections').add({tutorId,email,field,newValue,note,status:'pending',createdAt:F.firestore.FieldValue.serverTimestamp()});
+    },
+    async myCorrections(tutorId){
+      const s=await store.collection('corrections').where('tutorId','==',tutorId).get();
+      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toISOString().slice(0,10):''}); });
+    },
+    async listTutors(){ const s=await store.collection('tutors').get(); return s.docs.map(d=>Object.assign({id:d.id},d.data())); },
+    async saveTutor(t,isNew){
+      const ref=store.doc('tutors/'+t.id), ts=F.firestore.FieldValue.serverTimestamp();
+      const data={name:t.name,school:t.school,contact:t.contact||'',status:t.status||{},updatedAt:ts};
+      if(isNew){ const ex=await ref.get(); if(ex.exists) throw new Error('Nakalista na ang Tutor ID na ito.'); await ref.set(Object.assign({claimedBy:null,createdAt:ts},data)); }
+      else await ref.set(data,{merge:true});
+    },
+    async importTutors(rows){
+      const ts=F.firestore.FieldValue.serverTimestamp(); let n=0;
+      for(let i=0;i<rows.length;i+=400){
+        const b=store.batch();
+        rows.slice(i,i+400).forEach(r=>{ b.set(store.doc('tutors/'+r.id),{name:r.name,school:r.school,contact:r.contact||'',updatedAt:ts},{merge:true}); n++; });
+        await b.commit();
+      }
+      return n;
+    },
+    async getCode(id){ const d=await store.doc('claims/'+id).get(); return d.exists ? d.data().code : null; },
+    async setCode(id,code){ await store.doc('claims/'+id).set({code}); },
+    async unlink(t){
+      const b=store.batch();
+      if(t.claimedBy) b.delete(store.doc('users/'+t.claimedBy));
+      b.update(store.doc('tutors/'+t.id),{claimedBy:null});
+      await b.commit();
+    },
+    async listCorrections(){
+      const s=await store.collection('corrections').get();
+      return s.docs.map(d=>{ const x=d.data(); return Object.assign({id:d.id},x,{createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toISOString().slice(0,10):''}); });
+    },
+    async resolveCorrection(id,status){ await store.doc('corrections/'+id).update({status}); }
+  };
+}
+const api = DEMO ? demoApi() : firebaseApi();
+
+/* =========================================================
+   STATE + ROUTER
+   ========================================================= */
+const S = {ready:false, user:null, tutorId:null, tutor:null, admin:false, adminTab:'tutors', tutors:null, corrs:null, myCorrs:null, q:'', dist:'', err:'', busy:false};
+const route = () => (location.hash.replace(/^#\/?/,'')||'home').split('?')[0];
+function go(r){ if(location.hash==='#/'+r) render(); else location.hash='#/'+r; }
+
+async function loadSession(){
+  S.tutorId=null; S.tutor=null; S.admin=false; S.myCorrs=null;
+  if(!S.user) return;
+  try{
+    S.admin = await api.isAdmin(S.user.email);
+    S.tutorId = await api.getLink(S.user.uid);
+    if(S.tutorId) S.tutor = await api.getTutor(S.tutorId);
+  }catch(e){ console.error(e); S.err='Hindi nabasa ang iyong data: '+(e.message||e.code); }
+}
+
+/* ---------- views ---------- */
+function vHome(){
+  const demo = DEMO ? '<div class="banner"><b>DEMO MODE.</b> Wala pang Firebase config, kaya sample data lang ito at walang tunay na login. Tingnan ang SETUP guide para ikonekta.</div>' : '';
+  let cta;
+  if(S.user && S.tutor) cta='<a class="btn" href="#/profile">Pumunta sa aking profile →</a>';
+  else if(S.user && S.admin && !S.tutorId) cta='<a class="btn" href="#/admin">Buksan ang Admin →</a>';
+  else cta='<a class="btn" href="#/signin">Mag-sign in gamit ang Google</a>';
+  return demo+`
+  <section class="hero">
+    <h1>Ang iyong ARAL Tutor Portal</h1>
+    <p>Dito mo makikita ang iyong impormasyon bilang external ARAL tutor, ang status ng iyong mga dokumento (kontrata, notaryo, ATM), at sa susunod na yugto, ang iyong mga tutee at dashboard.</p>
+    ${cta}
+  </section>
+  <h2 class="sec">Paano gamitin (apat na hakbang)</h2>
+  <div class="grid g4">
+    <div class="card step"><div class="num">1</div><div><h3>Mag-sign in</h3><p class="muted">Pindutin ang “Sign in with Google” at piliin ang iyong Gmail o Google account.</p></div></div>
+    <div class="card step"><div class="num">2</div><div><h3>I-link ang Tutor ID</h3><p class="muted">Isang beses lang: ilagay ang iyong Tutor ID (halimbawa ALC-001) at ang claim code na ibinigay sa iyo.</p></div></div>
+    <div class="card step"><div class="num">3</div><div><h3>Tingnan ang Profile at Status</h3><p class="muted">Makikita mo ang iyong detalye at kung alin ang tapos na o kulang pa.</p></div></div>
+    <div class="card step"><div class="num">4</div><div><h3>Mali ang detalye?</h3><p class="muted">Pindutin ang “Request correction.” Susuriin at ia-update ng CID.</p></div></div>
+  </div>
+  <h2 class="sec">Mahalagang tandaan</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🔒 Sarili mong data lang</h3><p class="muted">Ikaw lang ang makakakita ng iyong profile at status. Hindi ipinapakita ang ATM account number.</p></div>
+    <div class="card"><h3>🔑 Claim code</h3><p class="muted">Pribado ang code. Huwag ibigay sa iba. Kung nawala o hindi gumana, makipag-ugnayan sa iyong district coordinator o sa CID.</p></div>
+    <div class="card"><h3>🛡️ Data privacy</h3><p class="muted">Ang impormasyong ito ay gagamitin lamang para sa pamamahala ng ARAL program ng SDO Romblon, alinsunod sa Data Privacy Act (RA 10173).</p></div>
+    <div class="card"><h3>🚧 Prototype v0.1</h3><p class="muted">Una pa lang ito. Ang “My Tutees” at dashboard ay idadagdag sa susunod na mga yugto.</p></div>
+  </div>
+  <p class="footer">SDO Romblon · Curriculum Implementation Division</p>`;
+}
+
+function vSignin(){
+  if(!S.user){
+    const demoBtns = DEMO ? `<div class="note" style="margin-top:14px"><b>Demo:</b> piliin kung sino ang gagayahin.</div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" data-act="demo-tutor">Demo na tutor</button><button class="btn ghost" data-act="demo-admin">Demo na admin</button></div>` : '';
+    return `<div class="card" style="max-width:520px;margin:20px auto"><h2>Mag-sign in</h2>
+      <p class="muted">Gamitin ang Google account na gusto mong i-link sa iyong Tutor ID.</p>
+      ${DEMO?'':'<button class="btn" data-act="signin">🔐 Sign in with Google</button>'}
+      ${demoBtns}
+      ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}</div>`;
+  }
+  if(S.tutor) return '<div class="empty">Naka-link ka na. <a href="#/profile">Pumunta sa profile</a></div>';
+  const hint = DEMO ? '<div class="note" style="margin-top:12px">Demo: gamitin ang <b>ALC-001</b> at code <b>K7M2-9QXD</b>.</div>' : '';
+  return `<div class="card" style="max-width:520px;margin:20px auto">
+    <h2>I-link ang iyong Tutor ID</h2>
+    <p class="muted">Naka-sign in ka bilang <b>${esc(S.user.email)}</b>. Isang beses lang ito.</p>
+    <form data-form="claim">
+      <label for="cid">Tutor ID</label><input id="cid" name="id" placeholder="Hal. ALC-001" autocomplete="off" required>
+      <label for="ccode">Claim code</label><input id="ccode" name="code" placeholder="XXXX-XXXX" autocomplete="off" required>
+      ${hint}
+      ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}
+      <div class="row" style="margin-top:16px"><button class="btn" type="submit" ${S.busy?'disabled':''}>I-link</button><button class="btn ghost" type="button" data-act="signout">Mag-sign out</button></div>
+    </form></div>${S.admin?'<p class="footer">Admin ka rin: <a href="#/admin">buksan ang Admin</a></p>':''}`;
+}
+
+function ring(done,total){
+  const r=34, c=2*Math.PI*r, off=c*(1-(total?done/total:0));
+  return `<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="#e4e8f1" stroke-width="10"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="#0f9d6b" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 44 44)"/><text x="44" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#16213e">${done}/${total}</text></svg>`;
+}
+
+function vProfile(){
+  const t=S.tutor, done=STATUS_ITEMS.filter(i=>t.status&&t.status[i.key]&&t.status[i.key].done).length;
+  return `<div class="card">
+    <div class="profile-head"><div class="big-av">${esc(initials(t.name))}</div>
+      <div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(t.name)}</h2><div class="row" style="margin-top:6px"><span class="chip p">${esc(t.id)}</span><span class="chip ${done===STATUS_ITEMS.length?'ok':'warn'}">${done} sa ${STATUS_ITEMS.length} na requirements</span></div></div>
+      <button class="btn ghost" data-act="corr-open">✏️ Request correction</button></div>
+    <dl class="kv"><dt>District</dt><dd>${esc(distOf(t.id))}</dd><dt>School assignment</dt><dd>${esc(t.school||'—')}</dd><dt>Contact number</dt><dd>${esc(t.contact||'—')}</dd><dt>Naka-link na Google</dt><dd>${esc(S.user.email)}</dd></dl>
+  </div>
+  <div class="note" style="margin-top:14px">Ang ID, district at school ay hindi mo mismo mababago rito. Kung may mali, gamitin ang “Request correction.”</div>
+  <h2 class="sec">Mga susunod na idadagdag</h2>
+  <div class="grid g2"><div class="card"><h3>👩‍🎓 My Tutees</h3><p class="muted">Idagdag, i-edit at i-archive ang iyong mga tutee. (Yugto 3)</p></div><div class="card"><h3>📈 My Dashboard</h3><p class="muted">Pretest, sessions at gain ng iyong mga tutee. (Yugto 2)</p></div></div>`;
+}
+
+function vStatus(){
+  const t=S.tutor, st=t.status||{}, done=STATUS_ITEMS.filter(i=>st[i.key]&&st[i.key].done).length;
+  const rows = [`<div class="si done"><div class="ic">✅</div><div><b>Registered</b><small>Nakalista ka na bilang external ARAL tutor.</small></div></div>`].concat(STATUS_ITEMS.map(i=>{
+    const x=st[i.key]||{}, d=!!x.done;
+    return `<div class="si ${d?'done':'todo'}"><div class="ic">${d?'✔':i.icon}</div><div><b>${esc(i.label)}</b><small>${esc(i.help)}</small></div><div class="when">${d?'<span class="chip ok">Tapos na</span>'+(x.date?'<br><span class="muted">'+esc(fmtDate(x.date))+'</span>':''):'<span class="chip warn">Hindi pa</span>'}</div></div>`;
+  })).join('');
+  return `<div class="card"><div class="ring">${ring(done,STATUS_ITEMS.length)}<div><h2 style="margin:0">Status ng aking requirements</h2><p class="muted" style="margin:4px 0 0">${done===STATUS_ITEMS.length?'Kumpleto na ang lahat. Salamat!':'Ang “Hindi pa” ay kailangan pang tapusin o i-verify ng CID.'}</p></div></div></div>
+  <div class="status-list">${rows}</div>
+  <div class="note" style="margin-top:14px">Ang CID o ang office staff lang ang nag-a-update nito. Kung sa tingin mo ay mali ang status, mag-request ng correction sa Profile.</div>`;
+}
+
+function vTutees(){
+  return `<div class="card empty"><div style="font-size:40px">🚧</div><h2>My Tutees</h2><p>Dito mo madadagdagan, mae-edit at maia-archive ang iyong mga tutee. Darating ito sa Yugto 3.</p></div>`;
+}
+
+function vCorrections(){
+  if(S.myCorrs===null){ loadMyCorrs(); return '<div class="empty">Naglo-load…</div>'; }
+  const list=S.myCorrs.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  const chip=s=>s==='done'?'<span class="chip ok">Natapos</span>':s==='rejected'?'<span class="chip bad">Hindi aprubado</span>':'<span class="chip warn">Naghihintay</span>';
+  return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Aking mga request</h2><button class="btn" data-act="corr-open">+ Bagong request</button></div>
+  <div class="grid" style="margin-top:14px">${list.length?list.map(c=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(CORR_FIELDS[c.field]||c.field)}</b>${chip(c.status)}</div><p style="margin:6px 0">Bagong halaga: <b>${esc(c.newValue)}</b></p>${c.note?'<p class="muted" style="margin:0">'+esc(c.note)+'</p>':''}<small class="muted">${esc(fmtDate(c.createdAt))}</small></div>`).join(''):'<div class="card empty">Wala ka pang request.</div>'}</div>`;
+}
+async function loadMyCorrs(){ try{ S.myCorrs=await api.myCorrections(S.tutorId); }catch(e){ console.error(e); S.myCorrs=[]; toast('Hindi nabasa ang mga request.'); } render(); }
+
+/* ---------- admin ---------- */
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  return (S.tutors||[]).filter(t=>(!S.dist||t.id.startsWith(S.dist+'-'))&&(!q||(t.id+' '+t.name+' '+(t.school||'')).toLowerCase().includes(q))).sort((a,b)=>a.id.localeCompare(b.id));
+}
+function vAdmin(){
+  const tabs=[['tutors','Tutors'],['import','Import'],['corrections','Corrections']].map(([k,l])=>`<button class="tab ${S.adminTab===k?'on':''}" data-act="atab" data-k="${k}">${l}</button>`).join('');
+  let body='';
+  if(S.adminTab==='tutors'){
+    if(S.tutors===null){ loadTutors(); return '<div class="empty">Naglo-load…</div>'; }
+    const rows=filtered().map(t=>{ const st=t.status||{}; return `<tr><td><b>${esc(t.id)}</b></td><td>${esc(t.name)}</td><td>${esc(t.school||'')}</td><td>${t.claimedBy?'<span class="chip ok">Naka-link</span>':'<span class="chip">Wala pa</span>'}</td><td>${STATUS_ITEMS.map(i=>`<span class="dot ${st[i.key]&&st[i.key].done?'on':''}" title="${esc(i.label)}"></span>`).join('')}</td><td><button class="btn ghost sm" data-act="t-edit" data-id="${esc(t.id)}">Edit</button> <button class="btn ghost sm" data-act="t-code" data-id="${esc(t.id)}">Code</button>${t.claimedBy?` <button class="btn ghost sm" data-act="t-unlink" data-id="${esc(t.id)}">Unlink</button>`:''}</td></tr>`; }).join('');
+    body=`<div class="row" style="margin:14px 0"><input style="max-width:260px" placeholder="Hanapin ID, pangalan, school" value="${esc(S.q)}" data-filter="q"><select style="max-width:230px" data-filter="dist"><option value="">Lahat ng district</option>${Object.entries(DISTRICTS).map(([k,v])=>`<option value="${k}" ${S.dist===k?'selected':''}>${k} · ${esc(v)}</option>`).join('')}</select><button class="btn" data-act="t-new">+ Magdagdag</button><button class="btn ghost" data-act="t-refresh">↻ I-refresh</button></div>
+      <p class="muted" style="margin:0 0 8px">${filtered().length} sa ${S.tutors.length} tutors. Ang bawat refresh ay bumabasa ng lahat ng tutors (binibilang sa daily read quota ng Firebase). Mga tuldok: ${STATUS_ITEMS.map(i=>esc(i.label)).join(' · ')}.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Pangalan</th><th>School</th><th>Google</th><th>Status</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Walang tugma.</td></tr>'}</tbody></table></div>`;
+  }
+  if(S.adminTab==='import'){
+    body=`<div class="card" style="margin-top:14px"><h3>I-paste ang listahan ng tutors</h3><p class="muted">Isang tutor kada linya: <b>Tutor ID, Pangalan, School, Contact (optional)</b>. Halimbawa: <code>ALC-035, Juan Dela Cruz, Sample ES, 09XX XXX XXXX</code>. Kung nakalista na ang ID, ia-update ang pangalan, school at contact (hindi gagalawin ang status at link).</p>
+      <textarea id="imp" style="min-height:180px" placeholder="ALC-001, Pangalan, School"></textarea><div class="row" style="margin-top:12px"><button class="btn" data-act="imp-run">I-import</button></div></div>`;
+  }
+  if(S.adminTab==='corrections'){
+    if(S.corrs===null){ loadCorrs(); return '<div class="empty">Naglo-load…</div>'; }
+    const list=S.corrs.slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.createdAt||'').localeCompare(a.createdAt||''));
+    body=`<div class="grid" style="margin-top:14px">${list.length?list.map(c=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c.tutorId)} · ${esc(CORR_FIELDS[c.field]||c.field)}</b><span class="chip ${c.status==='pending'?'warn':c.status==='done'?'ok':'bad'}">${esc(c.status)}</span></div><p style="margin:6px 0">Bagong halaga: <b>${esc(c.newValue)}</b></p>${c.note?'<p class="muted" style="margin:0 0 6px">'+esc(c.note)+'</p>':''}<small class="muted">${esc(c.email||'')} · ${esc(fmtDate(c.createdAt))}</small>${c.status==='pending'?`<div class="row" style="margin-top:10px">${['name','school','contact'].includes(c.field)?`<button class="btn sm" data-act="c-apply" data-id="${esc(c.id)}">I-apply at tapusin</button>`:''}<button class="btn ghost sm" data-act="c-done" data-id="${esc(c.id)}">Markahang tapos</button><button class="btn ghost sm" data-act="c-rej" data-id="${esc(c.id)}">Tanggihan</button></div>`:''}</div>`).join(''):'<div class="card empty">Walang correction request.</div>'}</div>`;
+  }
+  return `<h2 style="margin:0 0 8px">Admin</h2><nav class="tabs" style="padding:0">${tabs}</nav>${body}`;
+}
+async function loadTutors(){ try{ S.tutors=await api.listTutors(); }catch(e){ console.error(e); S.tutors=[]; toast('Hindi nabasa ang listahan: '+(e.code||e.message)); } render(); }
+async function loadCorrs(){ try{ S.corrs=await api.listCorrections(); }catch(e){ console.error(e); S.corrs=[]; toast('Hindi nabasa ang mga request.'); } render(); }
+
+/* ---------- modals ---------- */
+function corrModal(){
+  openModal(`<h3>Request correction</h3><p class="muted">Ano ang dapat baguhin? Susuriin ito ng CID.</p>
+  <form data-form="corr"><label for="cf">Ano ang itatama?</label><select id="cf" name="field">${Object.entries(CORR_FIELDS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+  <label for="cv">Tamang halaga</label><input id="cv" name="newValue" maxlength="200" required>
+  <label for="cn">Paliwanag (optional)</label><textarea id="cn" name="note" maxlength="300"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" type="button" data-act="close">Kanselahin</button><button class="btn" type="submit">Ipadala</button></div></form>`);
+}
+function tutorModal(t){
+  const isNew=!t, st=(t&&t.status)||{};
+  openModal(`<h3>${isNew?'Magdagdag ng tutor':'I-edit si '+esc(t.id)}</h3>
+  <form data-form="tutor" data-new="${isNew?1:0}">
+  <label>Tutor ID</label><input name="id" value="${esc(t?t.id:'')}" ${isNew?'':'readonly'} placeholder="ALC-001" required>
+  <label>Pangalan</label><input name="name" value="${esc(t?t.name:'')}" required>
+  <label>School assignment</label><input name="school" value="${esc(t?t.school:'')}">
+  <label>Contact</label><input name="contact" value="${esc(t?t.contact:'')}">
+  <label>Status</label>
+  ${STATUS_ITEMS.map(i=>{ const x=st[i.key]||{}; return `<div class="row" style="margin:6px 0"><label style="margin:0;display:flex;gap:8px;align-items:center;flex:1;min-width:200px;font-weight:600"><input type="checkbox" style="width:auto" name="s_${i.key}" ${x.done?'checked':''}> ${esc(i.label)}</label><input type="date" style="width:auto" name="d_${i.key}" value="${esc(x.date||'')}"></div>`; }).join('')}
+  <div class="err" id="tmerr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" type="button" data-act="close">Kanselahin</button><button class="btn" type="submit">I-save</button></div></form>`);
+}
+async function codeModal(id){
+  let code=null; try{ code=await api.getCode(id); }catch(e){ console.error(e); }
+  openModal(`<h3>Claim code ni ${esc(id)}</h3>${code?`<div class="code">${esc(showCode(code))}</div><p class="muted">Ibigay ito sa tutor nang pribado (GC, text o harapan). Isang beses lang magagamit para sa isang Google account.</p>`:'<p class="muted">Wala pang code ang tutor na ito.</p>'}
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Isara</button><button class="btn" data-act="code-gen" data-id="${esc(id)}">${code?'Gumawa ng bagong code':'Gumawa ng code'}</button></div>`);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const r=route(), app=$('#app');
+  const needLogin=['profile','status','tutees','corrections'];
+  if(S.ready){
+    if(needLogin.includes(r)&&!S.tutor){ go('signin'); return; }
+    if(r==='admin'&&!S.admin){ go(S.user?'home':'signin'); return; }
+  }
+  $('#userBox').innerHTML = S.user ? `<span class="nm">${esc(S.user.email)}</span><span class="avatar">${esc(initials(S.user.displayName||S.user.email))}</span><button class="btn ghost sm" data-act="signout">Sign out</button>` : '';
+  const tabs=[]; if(S.tutor) tabs.push(['profile','👤 Profile'],['status','✅ Status'],['tutees','👩‍🎓 Tutees'],['corrections','✏️ Corrections']); if(S.admin) tabs.push(['admin','🛠️ Admin']);
+  $('#tabs').innerHTML = tabs.map(([k,l])=>`<button class="tab ${r===k?'on':''}" data-act="nav" data-k="${k}">${l}</button>`).join('');
+  if(!S.ready){ app.innerHTML='<div class="empty">Naglo-load…</div>'; return; }
+  const views={home:vHome,signin:vSignin,profile:()=>vProfile(),status:()=>vStatus(),tutees:vTutees,corrections:vCorrections,admin:vAdmin};
+  app.innerHTML=(views[r]||vHome)();
+  window.scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act, id=b.dataset.id;
+  try{
+    if(a==='nav') go(b.dataset.k);
+    else if(a==='close') closeModal();
+    else if(a==='cfm-yes'){ closeModal(); confirmModal.res&&confirmModal.res(true); }
+    else if(a==='cfm-no'){ closeModal(); confirmModal.res&&confirmModal.res(false); }
+    else if(a==='signin'){ S.err=''; await api.signIn(); }
+    else if(a==='demo-tutor'){ await api.signIn('tutor'); }
+    else if(a==='demo-admin'){ await api.signIn('admin'); }
+    else if(a==='signout'){ await api.signOut(); go('home'); }
+    else if(a==='corr-open') corrModal();
+    else if(a==='atab'){ S.adminTab=b.dataset.k; render(); }
+    else if(a==='t-new') tutorModal(null);
+    else if(a==='t-edit') tutorModal(S.tutors.find(t=>t.id===id));
+    else if(a==='t-code') codeModal(id);
+    else if(a==='t-refresh'){ S.tutors=null; render(); }
+    else if(a==='t-unlink'){ const t=S.tutors.find(x=>x.id===id); if(await confirmModal('I-unlink si '+id+'?','Matatanggal ang link ng Google account. Kailangan niyang mag-claim ulit gamit ang code.','I-unlink')){ await api.unlink(t); toast('Na-unlink.'); S.tutors=null; render(); } }
+    else if(a==='code-gen'){ const c=genCode(); await api.setCode(id,c); toast('Nagawa ang bagong code.'); codeModal(id); }
+    else if(a==='imp-run') await runImport();
+    else if(a==='c-apply'||a==='c-done'||a==='c-rej') await resolveCorr(a,id);
+  }catch(err){ console.error(err); toast('May error: '+(err.message||err.code)); }
+});
+document.addEventListener('input', e=>{ const f=e.target.dataset&&e.target.dataset.filter; if(!f) return; const pos=e.target.selectionStart; S[f]=e.target.value; render(); const el=$('[data-filter="'+f+'"]'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos);}catch(_){} } });
+document.addEventListener('change', e=>{ if(e.target.dataset&&e.target.dataset.filter==='dist'){ S.dist=e.target.value; render(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+document.addEventListener('submit', async e=>{
+  const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault();
+  const kind=f.dataset.form, fd=Object.fromEntries(new FormData(f).entries());
+  try{
+    if(kind==='claim'){
+      S.err=''; S.busy=true; render();
+      const tid=normId(fd.id), code=normCode(fd.code);
+      try{ await api.claim(S.user.uid,S.user.email,tid,code); }
+      catch(err){ S.busy=false; S.err = (err.code==='permission-denied') ? 'Mali ang Tutor ID o claim code, o na-claim na ito ng ibang account. Kung sigurado kang tama, makipag-ugnayan sa CID.' : 'May error: '+(err.message||err.code); render(); return; }
+      S.busy=false; await loadSession(); toast('Na-link na! Maligayang pagdating.'); go('profile');
+    }
+    else if(kind==='corr'){
+      await api.submitCorrection(S.tutorId,S.user.email,fd.field,fd.newValue.trim(),(fd.note||'').trim());
+      closeModal(); S.myCorrs=null; toast('Naipadala ang request.'); go('corrections');
+    }
+    else if(kind==='tutor'){
+      const isNew=f.dataset.new==='1', id=normId(fd.id);
+      if(!/^[A-Z]{3}-\d{3}$/.test(id)){ $('#tmerr').textContent='Ang Tutor ID ay dapat ganito ang anyo: ALC-001'; return; }
+      if(!DISTRICTS[id.slice(0,3)]){ $('#tmerr').textContent='Hindi kilalang district code: '+id.slice(0,3); return; }
+      const status={}; STATUS_ITEMS.forEach(i=>{ const on=!!fd['s_'+i.key]; status[i.key]=on?{done:true,date:fd['d_'+i.key]||today()}:{done:false}; });
+      await api.saveTutor({id,name:fd.name.trim(),school:(fd.school||'').trim(),contact:(fd.contact||'').trim(),status},isNew);
+      closeModal(); toast('Na-save.'); S.tutors=null; render();
+    }
+  }catch(err){ console.error(err); const m=$('#tmerr'); if(m) m.textContent=err.message||err.code; else toast('May error: '+(err.message||err.code)); }
+});
+
+async function runImport(){
+  const lines=($('#imp').value||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean), rows=[], bad=[];
+  lines.forEach((l,i)=>{ const p=l.split(',').map(x=>x.trim()); const id=normId(p[0]);
+    if(/^[A-Z]{3}-\d{3}$/.test(id)&&DISTRICTS[id.slice(0,3)]&&p[1]) rows.push({id,name:p[1],school:p[2]||'',contact:p[3]||''}); else bad.push(i+1); });
+  if(!rows.length){ toast('Walang wastong linya.'); return; }
+  const dup=rows.length-new Set(rows.map(r=>r.id)).size;
+  if(!(await confirmModal('I-import ang '+rows.length+' tutors?', (bad.length?'Lalaktawan ang mga linyang may mali: '+bad.join(', ')+'. ':'')+(dup?'May '+dup+' na paulit-ulit na ID; ang huli ang mananaig. ':'')+'Ia-update ang pangalan, school at contact ng mga nakalista na.','I-import'))) return;
+  const n=await api.importTutors(rows); toast('Na-import: '+n); $('#imp').value=''; S.tutors=null; S.adminTab='tutors'; render();
+}
+async function resolveCorr(a,id){
+  const c=S.corrs.find(x=>x.id===id); if(!c) return;
+  if(a==='c-apply'){
+    const t=(await api.getTutor(c.tutorId)); if(!t){ toast('Hindi nahanap ang tutor.'); return; }
+    t[c.field]=c.newValue; await api.saveTutor(t,false);
+  }
+  await api.resolveCorrection(id, a==='c-rej'?'rejected':'done');
+  toast(a==='c-rej'?'Tinanggihan.':'Natapos.'); S.corrs=null; S.tutors=null; render();
+}
+
+/* ---------- start ---------- */
+window.addEventListener('hashchange', render);
+(async function start(){
+  try{ await api.init(); }
+  catch(e){ console.error(e); $('#app').innerHTML='<div class="card"><h2>Hindi makakonekta sa Firebase</h2><p class="muted">'+esc(e.message)+'</p></div>'; return; }
+  let first=true;
+  api.onAuth(async u=>{ S.user=u; S.err=''; await loadSession(); S.ready=true; if(first){ first=false; } else if(u&&S.tutor&&route()==='signin') { location.hash='#/profile'; return; } render(); });
+})();
+</script>
+</body>
+</html>
