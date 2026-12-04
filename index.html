@@ -25,6 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .sub{color:var(--ink2);margin:0;font-size:15px}.pad{padding:16px 4px}
 .hint{color:var(--ink2);font-size:14px;margin:0}
+.fcinfo{background:#EFE9FB;border-left:4px solid #6B4FC8;border-radius:6px;padding:10px 12px;font-size:14.5px;color:var(--ink)}.fcinfo b{color:#4A2FA3}.fcinfo ul{margin:6px 0 0 18px;padding:0}.fcinfo li{margin:3px 0}.fcsub{font-size:13px;line-height:1.4;color:var(--ink2);margin:-4px 0 0;text-align:left}.fcsub b{color:#4A2FA3}
 .err{color:var(--coral);font-weight:700;margin:0;min-height:0}
 .err:empty{display:none}
 .warn{background:var(--sun-l);border-left:4px solid var(--sun);padding:10px 12px;border-radius:6px;margin:0;font-size:15px}
@@ -786,7 +787,7 @@ const PRACTICE = {"Basic": {"W1S1": {"name": "Magsanay Tayo", "lang": "Filipino"
 
 /* ================= CONFIG ================= */
 const CONFIG = {
-  VERSION: '1.12',
+  VERSION: '1.13',
   // Paste each district's Apps Script web app URL (ends with /exec) in "url".
   DISTRICTS: [
     { code: 'ALC', name: 'Alcantara', url: 'https://script.google.com/macros/s/AKfycbyi6CYfG6tDsAXqNwfhNQEZ9LP9U4h8E2NxTiTPvMbi54AUAiAZSz2or8bNnpSVU0jVJg/exec' },
@@ -1147,7 +1148,8 @@ function sheetLearner(id) {
   openSheet(h('div', { class: 'stack' },
     h('h2', {}, l.name), h('p', { class: 'sub' }, 'Grade ' + l.grade + ' · ' + (l.school || 'No school') + ' · ' + (l.group === 'pullout' ? 'Pull-out group' : 'Regular group') + (D().subjOk ? ' · ' + subjLabel(l) : '') + ' · Code ' + l.id),
     h('div', { class: hasMath(l) && hasRead(l) ? 'two' : 'stack' }, hasMath(l) ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); sheetNumLaunch(id); } }, 'Numeracy ' + (S.phase === 'pre' ? 'pretest' : 'posttest')) : null, hasRead(l) ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); sheetReadLaunch(id); } }, 'Reading ' + (S.phase === 'pre' ? 'pretest' : 'posttest')) : null),
-    S.phase === 'post' && hasMath(l) ? h('button', { class: 'btn alt wide', onclick: () => { closeSheet(); sheetFormC(id); } }, 'Form C: test on the worksheets practised') : null,
+    S.phase === 'post' && hasMath(l) ? h('button', { class: 'btn alt wide', onclick: () => { closeSheet(); sheetFormC(id); } }, 'Form C · Math test sa mga worksheet na ginawa') : null,
+    S.phase === 'post' && hasMath(l) ? h('p', { class: 'fcsub' }, h('b', {}, 'Math lang. '), 'Ibigay pagkatapos ng Numeracy posttest (Form B). ', h('b', {}, 'Bakit: '), 'Ang Form B ay sumusubok sa mga skill na maaaring hindi pa naituro sa learner. Ang Form C ay sumusubok sa mga skill na talagang ginawa niya sa mga worksheet, kaya ipinapakita nito kung ano ang natutunan.') : null,
     h('div', { class: 'two' }, h('button', { class: 'btn', onclick: () => { closeSheet(); S.tab = 'session'; S.openRow = id; render(); } }, 'Log a session'), h('button', { class: 'btn', onclick: () => { closeSheet(); sheetEdit(id); } }, 'Edit learner')),
     h('button', { class: 'btn wide', onclick: () => { closeSheet(); sheetEntries(id); } }, 'Saved sessions (' + D().tracker.filter(t => t.learner_id === id).length + ')'),
     readStripEl(l.id), learnerStart(l, R),
@@ -1333,7 +1335,13 @@ function sheetFormC(id) {
   let mode = 'device'; const mb = h('div', { class: 'seg' }, [['device', 'Learner answers on this phone'], ['paper', 'Enter answers from paper']].map(([k, t]) => h('button', { class: k === mode ? 'on' : '', onclick: e => { mode = k; [...mb.children].forEach(c => c.classList.remove('on')); e.currentTarget.classList.add('on'); } }, t)));
   const used = []; items.forEach(it => { if (used.indexOf(it.fsid) < 0) used.push(it.fsid); });
   openSheet(h('div', { class: 'stack' }, h('h2', {}, 'Form C test'), h('p', { class: 'sub' }, l.name + ' · Grade ' + l.grade),
-    h('p', { class: 'hint' }, 'Form C asks about the skills this learner practised in the ARAL worksheets since the pretest. It shows what was learned. It has no pretest to compare with, so it does not change the Form B gain; the Division report shows it separately. Give it after the learner has finished the Form B posttest.'),
+    h('div', { class: 'fcinfo' }, h('b', {}, 'Bago magsimula'), h('ul', {},
+      h('li', {}, h('b', {}, 'Subject: '), 'Math (numeracy) lang. Walang Form C ang reading.'),
+      h('li', {}, h('b', {}, 'Kailan: '), 'Ibigay PAGKATAPOS matapos ng learner ang Numeracy posttest (Form B), sa panahon ng posttest. Huwag bago ang Form B.'),
+      h('li', {}, h('b', {}, 'Ano ang itatanong: '), 'mga tanong sa mga math worksheet na ginawa ng learner mula nang pretest (nakalista sa ibaba ang mga skill). Hanggang 12 tanong.'),
+      h('li', {}, h('b', {}, 'Ilang beses: '), 'Isang beses lang bawat learner. Ulitin lang kung nagkamali ang unang resulta.'),
+      h('li', {}, h('b', {}, 'Bakit ibibigay: '), 'Ang Form B ay pareho ng mga skill sa pretest, at marami pang learner ang hindi pa naituro ang mga iyon. Ang Form C ay sumusubok sa mga skill na talagang ginawa niya, kaya ipinapakita nito kung ano ang naituro ng mga worksheet. Walang pretest ang Form C, kaya hindi nito binabago ang Form B gain. Hiwalay itong ipinapakita sa ulat ng Division.'),
+      h('li', {}, h('b', {}, 'May mga topic na hindi ma-test '), '(shapes, calendar, angles, probability at iba pa), kaya ang learner na ito lang ang ginawa ay walang Form C.'))),
     done.length ? h('p', { class: 'warn' }, 'Form C was already saved for this learner (' + fcLine(done[0]) + ' on ' + done[0].date + '). Doing it again saves another result. If the earlier one was a mistake, delete it in Saved sessions.') : null,
     items.length ? h('div', { class: 'tries' }, h('strong', {}, items.length + ' questions on ' + used.length + ' skill' + (used.length === 1 ? '' : 's') + ':'), h('ul', {}, used.map(s => h('li', {}, FC_SKILLS[s][0])))) : h('p', { class: 'warn' }, 'This learner has no logged ARAL math worksheet that Form C can test yet. Worksheets about shapes, calendars, angles, solid figures or probability are not tested here. Log worksheets first, or use Form B only.'),
     items.length ? mb : null,
