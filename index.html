@@ -787,7 +787,7 @@ const PRACTICE = {"Basic": {"W1S1": {"name": "Magsanay Tayo", "lang": "Filipino"
 
 /* ================= CONFIG ================= */
 const CONFIG = {
-  VERSION: '1.13',
+  VERSION: '1.14',
   // Paste each district's Apps Script web app URL (ends with /exec) in "url".
   DISTRICTS: [
     { code: 'ALC', name: 'Alcantara', url: 'https://script.google.com/macros/s/AKfycbyi6CYfG6tDsAXqNwfhNQEZ9LP9U4h8E2NxTiTPvMbi54AUAiAZSz2or8bNnpSVU0jVJg/exec' },
@@ -1148,7 +1148,7 @@ function sheetLearner(id) {
   openSheet(h('div', { class: 'stack' },
     h('h2', {}, l.name), h('p', { class: 'sub' }, 'Grade ' + l.grade + ' · ' + (l.school || 'No school') + ' · ' + (l.group === 'pullout' ? 'Pull-out group' : 'Regular group') + (D().subjOk ? ' · ' + subjLabel(l) : '') + ' · Code ' + l.id),
     h('div', { class: hasMath(l) && hasRead(l) ? 'two' : 'stack' }, hasMath(l) ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); sheetNumLaunch(id); } }, 'Numeracy ' + (S.phase === 'pre' ? 'pretest' : 'posttest')) : null, hasRead(l) ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); sheetReadLaunch(id); } }, 'Reading ' + (S.phase === 'pre' ? 'pretest' : 'posttest')) : null),
-    S.phase === 'post' && hasMath(l) ? h('button', { class: 'btn alt wide', onclick: () => { closeSheet(); sheetFormC(id); } }, 'Form C · Math test sa mga worksheet na ginawa') : null,
+    S.phase === 'post' && hasMath(l) ? h('button', { class: 'btn alt wide', onclick: () => { const hasPost = !!D().results[rkey(id, 'numeracy', 'post')]; if (!confirm('Tapos mo na ba ang Numeracy posttest (Form B) ni ' + l.name + '?\n\nAng Form C ay ibinibigay lang PAGKATAPOS ng Form B, at para sa Math lang. Mga tanong ito sa mga ARAL math worksheet na ginawa ng learner.' + (hasPost ? '' : '\n\nWala pang naka-save na Numeracy posttest score si ' + l.name + ' sa app.') + '\n\nOK = tapos na, ituloy. Cancel = hindi pa.')) return; closeSheet(); sheetFormC(id); } }, 'Form C · Math test sa mga worksheet na ginawa') : null,
     S.phase === 'post' && hasMath(l) ? h('p', { class: 'fcsub' }, h('b', {}, 'Math lang. '), 'Ibigay pagkatapos ng Numeracy posttest (Form B). ', h('b', {}, 'Bakit: '), 'Ang Form B ay sumusubok sa mga skill na maaaring hindi pa naituro sa learner. Ang Form C ay sumusubok sa mga skill na talagang ginawa niya sa mga worksheet, kaya ipinapakita nito kung ano ang natutunan.') : null,
     h('div', { class: 'two' }, h('button', { class: 'btn', onclick: () => { closeSheet(); S.tab = 'session'; S.openRow = id; render(); } }, 'Log a session'), h('button', { class: 'btn', onclick: () => { closeSheet(); sheetEdit(id); } }, 'Edit learner')),
     h('button', { class: 'btn wide', onclick: () => { closeSheet(); sheetEntries(id); } }, 'Saved sessions (' + D().tracker.filter(t => t.learner_id === id).length + ')'),
@@ -1249,7 +1249,10 @@ function sheetNumLaunch(id) {
   const lv = h('select', { id: 'numLevel', disabled: true, 'aria-label': 'Test level (set by the learner\u2019s grade)' }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(g => h('option', { value: g, selected: g === (preLv || gradeLevel) }, 'Level ' + g + ' · ' + LEVEL_NOTE[g])));
   let mode = 'device'; const mb = h('div', { class: 'seg' }, [['device', 'Learner answers on this phone'], ['paper', 'Enter answers from paper']].map(([k, t]) => h('button', { class: k === mode ? 'on' : '', onclick: e => { mode = k; [...mb.children].forEach(c => c.classList.remove('on')); e.currentTarget.classList.add('on'); } }, t)));
   const have = D().results[rkey(id, 'numeracy', phase)];
-  openSheet(h('div', { class: 'stack' }, h('h2', {}, 'Numeracy ' + phaseLabel(phase).toLowerCase()), h('p', { class: 'sub' }, l.name + ' · Grade ' + l.grade + ' · Form ' + form), have ? h('p', { class: 'warn' }, 'This learner already has a ' + phaseLabel(phase).toLowerCase() + ' score (' + resLine(have) + '). Starting again replaces it.') : null, phase === 'post' && !preN ? h('p', { class: 'warn' }, 'No pretest is on file for this learner, so this posttest will not count toward the gain. You can still save it.') : null,
+  openSheet(h('div', { class: 'stack' }, h('h2', {}, 'Numeracy ' + phaseLabel(phase).toLowerCase()), h('p', { class: 'sub' }, l.name + ' · Grade ' + l.grade + ' · Form ' + form), phase === 'post' ? h('div', { class: 'fcinfo' }, h('b', {}, 'Paalala tungkol sa Form C'), h('ul', {},
+      h('li', {}, 'Pagkatapos ng Numeracy posttest na ito (Form B), may isa pang maikling Math test: ang ', h('b', {}, 'Form C'), '. Nasa learner sheet ang button nito.'),
+      h('li', {}, 'Ang Form C ay mga tanong sa mga ', h('b', {}, 'ARAL math worksheet na ginawa'), ' ng learner mula nang pretest. Hindi kasama ang mga session na gumamit ng ibang materials.'),
+      h('li', {}, 'Ibigay ang Form C ', h('b', {}, 'PAGKATAPOS'), ' ng posttest na ito, hindi bago. Isang beses lang bawat learner.'))) : null, have ? h('p', { class: 'warn' }, 'This learner already has a ' + phaseLabel(phase).toLowerCase() + ' score (' + resLine(have) + '). Starting again replaces it.') : null, phase === 'post' && !preN ? h('p', { class: 'warn' }, 'No pretest is on file for this learner, so this posttest will not count toward the gain. You can still save it.') : null,
     h('label', { class: 'fld' }, h('span', {}, 'Test level (the learner\u2019s grade level; it cannot be changed)'), lv), preLv ? h('p', { class: 'hint' }, 'The pretest used Level ' + preLv + ', so the posttest uses the same level. That keeps the two scores comparable.') : h('p', { class: 'hint' }, 'The test is set to the learner\u2019s grade level, so every learner is measured the same way and the scores can be compared.'), mb,
     h('div', { class: 'two' }, h('button', { class: 'btn', onclick: () => printNum(l, phase, Number(lv.value)) }, 'Print the test'), h('button', { class: 'btn primary', onclick: () => { closeSheet(); runNumeracy(l, phase, Number(lv.value), mode); } }, 'Start'))));
 }
